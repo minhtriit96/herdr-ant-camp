@@ -62,6 +62,7 @@ The Rations card and the grain bins show each agent's weekly limit as food in st
 
 - **Codex**: its own session files (`~/.codex/sessions`) carry the account's limits. Nothing to set up.
 - **Claude**: Claude Code gives its weekly limit only to its statusline (Pro, Max and Ultra plans). Until a statusline keeps it, the card says "no weekly reading" and shows today's tokens.
+- **Mistral Vibe**: Vibe asks Mistral for its usage when it draws its own usage bar and keeps no copy on disk, so the card shows only today's tokens, read from its session journals (`~/.vibe/logs/session`).
 
 ### Claude's rations
 
@@ -92,12 +93,15 @@ To try a captain and its squad, add `--squad <app>:<state>:<seconds>:...`. Each 
 node tools/demo-ant.mjs claude working:16 done --squad codex:working:6:done --squad gemini:working:8:done:2:exit --squad agy:working:10:blocked
 ```
 
+Herdr 0.1.20 doesn't count Mistral Vibe as an agent yet: Vibe reports no status to it, so a Vibe terminal gets no ant. When Herdr sees one (or with `node tools/demo-ant.mjs vibe working`), its ant wears the striped beanie.
+
 Run each one in its own tab. The gear depends on the app name you give:
 - `claude`: scarf
 - `codex`: pack
 - `pi`: leaf hat
 - `gemini`: satchel
 - `agy`: cap
+- `vibe`: striped beanie
 - anything else: neckerchief
 
 ## Layout of this repo

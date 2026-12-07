@@ -17,6 +17,9 @@
 //           to keep it: Ant Camp's own tap (rations-tap.mjs, writes ~/.claude/ant-camp/rations.json)
 //           or Herdr Power Tools' statusline cache (~/.claude/statusline/.usage-cache.json).
 //           Without either there is no Claude reading, only today's tokens from its transcripts.
+//   Vibe    no limit is kept on this machine (Mistral Vibe asks for it when it draws its usage
+//           bar), so only today's tokens: each completion in its session journals
+//           (~/.vibe/logs/session/unified/<session>/journal, or $VIBE_HOME).
 // Tokens today: every reply since local midnight, all kinds alike (input, output, cache).
 import { readdirSync, statSync, openSync, readSync, fstatSync, closeSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
@@ -204,9 +207,42 @@ export function readClaude(home, now) {
   return out;
 }
 
+// -------------------------------------------------------------------------------------- Vibe
+
+/** One Vibe journal's completions since `since`, newest first: { ts, used }. */
+export function vibeCompletions(lines, since) {
+  const out = [];
+  for (const line of lines) {
+    if (!line.includes('"core_input"') || !line.includes('"completion_succeeded"')) continue;
+    let o;
+    try { o = JSON.parse(line); } catch { continue; }
+    const input = o?.payload?.input;
+    const ts = input?.determinism?.time_unix_ms;
+    if (!Number.isFinite(ts)) continue;
+    if (ts < since) break;
+    const c = input?.command;
+    if (c?.type !== "completion_succeeded") continue;
+    out.push({ ts, used: c.result?.usage?.total_tokens ?? 0 });
+  }
+  return out;
+}
+
+export function readVibe(home, now) {
+  const dir = join(process.env.VIBE_HOME || join(home, ".vibe"), "logs", "session", "unified");
+  if (!existsSync(dir)) return null;
+  const today = localMidnight(now);
+  const out = { week: null, five: null, tokensToday: 0 };
+  for (const { file, mtime } of jsonlFiles(dir, 3)) {
+    if (mtime < today) break;
+    if (!/[\\/]journal[\\/][^\\/]+\.jsonl$/.test(file)) continue;
+    for (const c of vibeCompletions(linesBack(file), today)) out.tokensToday += c.used;
+  }
+  return out;
+}
+
 export function collect(home = homedir(), now = Date.now()) {
   const safe = (f) => { try { return f(home, now); } catch (e) { return { error: String(e?.message ?? e) }; } };
-  return { v: 1, at: now, claude: safe(readClaude), codex: safe(readCodex) };
+  return { v: 1, at: now, claude: safe(readClaude), codex: safe(readCodex), vibe: safe(readVibe) };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

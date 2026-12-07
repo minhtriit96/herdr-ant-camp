@@ -63,10 +63,11 @@ export function kindOf(a) {
   if (/\bpi\b/.test(k)) return "pi";
   if (k.includes("gemini")) return "gemini";
   if (k.includes("agy") || k.includes("antigravity")) return "agy";
+  if (k.includes("vibe") || k.includes("mistral")) return "vibe";
   return "other";
 }
 
-export const KIND_LABEL = { claude: "scarf", codex: "pack", pi: "leaf hat", gemini: "satchel", agy: "cap", other: "neckerchief" };
+export const KIND_LABEL = { claude: "scarf", codex: "pack", pi: "leaf hat", gemini: "satchel", agy: "cap", vibe: "striped beanie", other: "neckerchief" };
 
 /** How each status reads in the camp. */
 export const STATUS = {
