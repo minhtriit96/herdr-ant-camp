@@ -1,6 +1,6 @@
 # Ant Camp
 
-A cozy campsite for your coding agents. Each agent is a little ant and the terminal sits inside the tent. Below it the forest shows the whole colony. A space is a clearing in the woods and a tab is a trail. Working ants forage in their clearing, and an ant that needs you stops under a flashing red flag. An ant that finishes carries a leaf home to the pile by the tent, and resting ants doze by the campfire. An agent that starts sub-agents becomes a caped captain, and its squad marches behind it. Light (oat milk) and night (forest ink) themes follow the system. *Many little ants. One big mission.*
+A cozy campsite for your coding agents. Each agent is a little ant and the terminal sits inside the tent. Below it the forest shows the whole colony. A space is a clearing in the woods and a tab is a trail. Working ants forage in their clearing, and an ant that needs you stops under a flashing red flag. An ant that finishes carries a leaf home to the pile by the tent, and resting ants doze by the campfire. An agent that starts sub-agents becomes a caped captain, and its squad marches behind it. Bins of grain by the tent show how much of each agent's weekly limit is left. Light (oat milk) and night (forest ink) themes follow the system. *Many little ants. One big mission.*
 
 ![Ant Camp](preview.png)
 
@@ -31,6 +31,12 @@ Top to bottom:
       - A red flag badge with the blocked count.
     - Inside each card, one row per tab, radius 8. The selected tab is `selected`. Each row has a dotted trail icon tinted by the tab's status, the tab name, and "N panes" when the tab is split.
     - Under each tab, one chip per agent, 24px tall: a 20px round portrait on sage mist (`#DCE3D1`), the ant's name, and a status dot. Blocked chips get a red outline and focused chips an `accent` one.
+    - **Rations** card above the buttons, radius 10, `surface` with a `border` outline: "Rations" and "this week" (`dim`), then one row per agent used on this machine (Claude, Codex):
+      - a portrait in that agent's gear, its name, and "N% left" of its weekly limit (`muted`; honey when 30% or less is left, `blocked` when it runs short)
+      - a 6px bar of what is left, moss, honey or `blocked` the same way
+      - the verdict in 10px: "lasts to reset · Thu 15:21", "runs short ~tomorrow 20:30 · resets Wed 18:14", "out until …", or "reset … · no reading since"
+      - with no weekly reading: "no weekly reading" and the tokens used today instead of the bar.
+      It is hidden until the first reading, and when neither agent was ever used here.
     - At the bottom, two buttons: **+ New trail** and **+ New clearing**.
     - With no spaces, a tent and "The camp is quiet." show instead.
   - **The tent**: a frame around the terminals.
@@ -54,6 +60,7 @@ Top to bottom:
   - **Ground**: `#E7DCC4`, or `#4C5241` at night. It is sprinkled with seeded grass, flowers, stones, ferns, mushrooms, acorns and bushes, kept off the tent and the clearings.
   - **The tent**: 160x130 and centred, its base at y = min(H−52, 196). It has a glowing honey doorway, a lantern, and a wooden "HERDR" sign to its left.
   - **The campfire**: 150px left of the tent. Two flame drawings flicker.
+  - **The rations' bins**: against the tent's right side (112px right of centre, 12px above the tent's foot), one per agent with a weekly reading. Each is a 22x26 bin, `#EADFC8` with a 2px earth outline and two faint slats, filled from the bottom with grain as high as the week has left (honey; darker honey when low; terracotta when it runs short), a few seeds on top. The agent's portrait (16px) sits on its lid and "N%" left under it (red when it runs short). A soft shadow sits under the row.
   - **The leaf pile**: 128px right of the tent. Up to 18 leaves in green, gold and rust are drawn, with a "N leaves" label.
   - **The clearings**, one per space, are pale ellipses (rx 36–74, ry 19). Spaces alternate right and left of the tent, nearest first, on two rows: 116px down and H−44.
     - Each has a wooden signpost with the space's name (Fraunces 11px, oat on earth) and a status dot. The shown space's signpost has a honey outline.
@@ -106,6 +113,7 @@ Top to bottom:
   - **Calm**: ants still walk to show a change, but nothing flashes, bobs or flickers.
   - **Still**: nothing moves at all. Ants appear in their new spot, and leaves land at once.
 - **The sky** follows the clock: dawn 05:30, day 08:00, dusk 17:30, night 20:00. At night the door and fire glow brighter and fireflies drift.
+- **Rations**: the banner reads them when it starts, then every 2 minutes while an ant works and every 10 otherwise, and shares them with the sidebar and the forest (`setShared("antcamp.rations")`). The forecast carries the week's pace so far on to the reset; a week's first hours count as a whole day. The verdict is said to the half hour. Hovers on a row or a bin show the used and left share, the 5-hour window, today's tokens and when it was read. Nothing about them moves.
 - **The pile** survives restarts and is shared with the banner's plaque. The command palette entry **Ant Camp: empty the leaf pile** (`ant-camp.reset`) sets it back to 0 and clears the journal.
 
 ## Built from
@@ -137,11 +145,13 @@ Top to bottom:
   - `forest.js` with `world.js` (geometry: tent, yard, clearings, bezier trails, slots)
   - `colony()` in `kit.js` builds the units: `agents()` plus the troops from `terminals()`. It climbs `parent` to the agent, keeps only `state: "live"` terminals with a `status`, and maps `error` to blocked. Banner, sidebar, pane header and forest all use it.
   - Shared: `kit.js` (palette, fonts, names, gear, status words, motion, portraits) and `ui.js`.
+  - Rations: `pantry.js` (the reading loop the banner starts, the sidebar card and the forest bins), `ration-math.js` (forecast, verdict words, the only-rises merge; pure), `rations.mjs` (the reader Node runs) and `rations-tap.mjs` (the optional Claude statusline tap). `rations.test.mjs` tests the three under `node --test`. A `package.json` with `"type": "module"` lets Node load `ration-math.js` as a module.
 - **`herdr` functions**: `agents()`, `terminals()`, `spaces()`, `panes()`, `focused()`, `theme()`, `settings()`, `layoutOptions()`, `props()`, `shared` / `setShared("antcamp.pile")`, `window()`, `checking()`, `nextCommand()` (the forest listens for `reset`, declared as a `palette` entry in `mod.json`), and `localStorage` (`antcamp.pile`, `antcamp.journal`, `antcamp.wear`).
 - **Commands**: `agent.focus {terminal}`, `space.select {id}`, `tab.select {id}`, `tab.new`, `space.new`, `pane.focus`, `pane.split {pane, direction}`, `pane.zoom`, `pane.close`, `window.minimize|maximize|close`, `app.settings {section: "look"}`, `layout.toggle {id: "forest"}`.
 - **Animation**: all native (`loop` on opacity/top, `transition` on left/top). Walk frames are two leg drawings crossfading. The only timers:
   - a 100ms data timer, only while an ant walks, to start each leg
   - a once-a-minute clock in the banner, forest and sidebar
+  - the banner's 30-second check whether the rations are due a reading
 - **Art**: `tools/gen-art.mjs` writes every SVG in `mods/ant-camp/art`:
   - ants in poses stand, a and b, facing right and mirrored left
   - gear per kind, the carried leaf, the captain's cape, staff and bundle, and the anthill
@@ -149,7 +159,10 @@ Top to bottom:
   - leaves, flag, spark, crumb, pines, oak, bush, grass, mushroom, stone, acorn, fern, flower, firefly, sun, moon, bunting, rope
   - tinted `i-*.svg` icons
 - **Fonts**: static TTFs in `mods/ant-camp/fonts`, all OFL with licences included: Fraunces 72pt Soft (SemiBold, Bold), DM Sans (Regular, Medium, Bold) and IBM Plex Mono (Regular, Medium, SemiBold).
-- **No programs run, no network, no files read**.
+- **Programs and files**: the banner runs `node mods/ant-camp/rations.mjs` (from `appHome()`) with `exec`. It reads, and only reads, outside its own folder:
+  - Codex's session files (`~/.codex/sessions`, or `$CODEX_HOME`): each `token_count` event's `rate_limits` (the window of 10080 minutes is the week, 300 the 5 hours) and `last_token_usage`. Lines are read from the end of each file, back to midnight or to the newest weekly reading, at most 8 days.
+  - Claude Code's transcripts changed today (`~/.claude/projects`, or `$CLAUDE_CONFIG_DIR`) for today's tokens, and the limits a statusline kept: `~/.claude/ant-camp/rations.json` from the tap, or Herdr Power Tools' `~/.claude/statusline/.usage-cache.json`.
+  The optional tap writes `~/.claude/ant-camp/rations.json` and only if you put it in your statusline. Nothing reaches the network.
 
 ## Watch out
 
@@ -165,11 +178,16 @@ Top to bottom:
 - **Colours**: dark ant sprites vanish on night panels, so the sidebar, banner and headers draw ants on a sage-mist disc.
 - **Space limit**: the scene fits about 6–8 spaces before clearings crowd. A big squad (6 or more) crowds its clearing. The left zone starts at 390px to leave room for the journal. Very long space names are cut at 18 characters on signposts.
 - **Notifications**: Herdr's toasts appear bottom right, over the forest's right edge.
+- **Claude's weekly limit is only in its statusline's input** (`rate_limits.seven_day` `{used_percentage, resets_at}` in epoch seconds, for Pro, Max and Ultra, after a session's first reply). Without the tap or Power Tools' cache there is no Claude reading: say "no weekly reading", never guess one. Every session redraws its statusline with its own last reading, so an idle session can write an older, lower one: within one window (resets within 3 hours) a reading only rises, and a newer window replaces it. A reset of the limit in the middle of a window isn't seen until the window ends.
+- **Codex readings to leave out**: a sub-agent's thread starts with a copy of its parent's history, stamped at its own start, so events within 50ms of another in the same file are copies; and a model's own limits (`limit_name`, or a `limit_id` other than `codex`, such as `premium` with empty windows) are not the account's.
+- **Tokens** count every kind alike (input, output, cache writes and reads), so a day of Claude Code is often tens of millions. A reply streams over several transcript lines with the same message id; count it once.
 - **Reduced motion**: the camp can't read the system's reduced-motion setting. The Motion option is the switch: Calm or Still.
 
 ## Done when
 
 - `herdr-app check ~/.config/herdr-app/mods/ant-camp` passes. `herdr-app do layout.switch '{"name":"Ant-Camp"}'` shows the layout, and `herdr-app status` lists no errors.
+- `node --test mods/ant-camp/rations.test.mjs` passes, and `node mods/ant-camp/rations.mjs` prints a reading for every agent used on the machine.
+- With Codex used this week, the sidebar's Rations card shows its "N% left" and the forest a Codex bin with the same N. A Claude Code session with the tap in its statusline adds a Claude row and bin after its next reply; without it the row says "no weekly reading".
 - With `node tools/demo-ant.mjs claude working:10 done` in a tab:
   - a scarfed ant forages in that space's clearing
   - after 10s it walks the trail carrying a leaf

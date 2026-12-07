@@ -3,9 +3,10 @@
 // it, an ant to focus it. New trail / new clearing at the bottom.
 import { div, image } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { agents, terminals, focused, spaces, theme, run } from "herdr";
+import { agents, terminals, focused, spaces, theme, run, shared } from "herdr";
 import { ART, RANK, portrait, colony, squadRow, antName, kindOf, KIND_LABEL, motion, statusColor, statusWord, stop, ago } from "./kit.js";
 import { txt, head, mono, icon } from "./ui.js";
+import { rationsCard, RATIONS_KEY } from "./pantry.js";
 
 export default class Clearings {
   init(_p, cx) {
@@ -86,6 +87,8 @@ export default class Clearings {
       .on_click(() => onClick())
       .child(icon("plus", 12)).child(txt(label, 12, null, 600));
 
+    const card = rationsCard(t, shared(RATIONS_KEY), Date.now());
+
     return v_flex().id("clearings").size_full().bg(t.chrome)
       .child(h_flex().px(12).pt(12).pb(8).gap(8).items_center()
         .child(head("Clearings", 16, t.foreground, 700))
@@ -98,6 +101,7 @@ export default class Clearings {
           .child(txt("Start a clearing to send ants out.", 11, t.dim, 500))))
         .children(list.map((sp) => this.clearing(sp, byTab, t, live)))
         .child(div().h(6)))
+      .when(Boolean(card), (el) => el.child(card))
       .child(h_flex().p(10).gap(8).border_t_1().border_color(t.border)
         .child(btn("new-trail", "New trail", () => run("tab.new")))
         .child(btn("new-clearing", "New clearing", () => run("space.new"))));

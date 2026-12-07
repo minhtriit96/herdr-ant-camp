@@ -9,7 +9,7 @@ This is a cozy campsite layout for [Herdr App](https://herdr.dev). Each coding a
 - **done**: the ant carries a leaf home to the pile by the tent.
 - **idle**: the ant dozes by the campfire.
 
-Spaces are clearings and tabs are trails. An agent that starts sub-agents (`hc run`) becomes a caped **captain**, and its squad marches behind it. Each troop shows its own status. Troops that finish hand their leaves to the captain, who carries the bundle home. An anthill grows in a clearing while an ant works there, and the trails wear footprints as leaves come home.
+Spaces are clearings and tabs are trails. An agent that starts sub-agents (`hc run`) becomes a caped **captain**, and its squad marches behind it. Each troop shows its own status. Troops that finish hand their leaves to the captain, who carries the bundle home. An anthill grows in a clearing while an ant works there, and the trails wear footprints as leaves come home. Bins of grain by the tent, and a Rations card in the sidebar, show how much of Claude's and Codex's weekly limits is left and whether it lasts to the reset.
 
 ![Ant Camp](preview.png)
 
@@ -56,6 +56,26 @@ Then merge `keys.json` into your own keys file.
   - **Calm**: ants still walk to show a change, but nothing flashes or flickers.
   - **Still**: nothing moves.
 
+## Rations
+
+The Rations card and the grain bins show each agent's weekly limit as food in store: how much is left, and whether this week's pace lasts to the reset ("lasts to reset · Thu 15:21" or "runs short ~tomorrow 20:30"). They use real readings only. The banner runs `node` on `mods/ant-camp/rations.mjs` every few minutes, so you need Node.js 18 or newer. It reads local files and nothing goes over the network:
+
+- **Codex**: its own session files (`~/.codex/sessions`) carry the account's limits. Nothing to set up.
+- **Claude**: Claude Code gives its weekly limit only to its statusline (Pro, Max and Ultra plans). Until a statusline keeps it, the card says "no weekly reading" and shows today's tokens.
+
+### Claude's rations
+
+Put Ant Camp's tap in front of your statusline in `~/.claude/settings.json`. It saves the limits to `~/.claude/ant-camp/rations.json`, then hands the statusline on unchanged:
+
+```json
+"statusLine": {
+  "type": "command",
+  "command": "node ~/.config/herdr-app/mods/ant-camp/rations-tap.mjs -- <your current statusline command>"
+}
+```
+
+On Windows, write the full path (`C:/Users/<you>/.config/herdr-app/mods/ant-camp/rations-tap.mjs`), since `~` isn't expanded there. With no statusline of your own, leave out `-- …`. If you use [Herdr Power Tools](https://github.com/stefanoginella/herdr-powertools)' statusline, Ant Camp reads its cache too, so you don't need the tap. A Claude reading appears after the next reply in any session.
+
 ## Try it without a real agent
 
 `tools/demo-ant.mjs` pretends to be an agent. It reports a status to Herdr with OSC 7501:
@@ -85,6 +105,7 @@ Run each one in its own tab. The gear depends on the app name you give:
 - `layouts/Ant-Camp.json`: the window (banner, sidebar, tent frame, forest).
 - `themes/Ant-Camp.json`, `themes/Ant-Camp-Night.json`: oat-milk day and forest-ink night.
 - `mods/ant-camp/`: the one mod behind every block. `props.role` picks banner, clearings, rail, pane or forest.
+- `mods/ant-camp/rations.mjs`, `rations-tap.mjs`, `ration-math.js`: the rations' reader, the Claude statusline tap and the forecast. Test them with `node --test mods/ant-camp/rations.test.mjs`.
 - `tools/gen-art.mjs`: writes every SVG in `mods/ant-camp/art`. Run it with `node tools/gen-art.mjs`.
 - `RECIPE.md`: the brief to rebuild it from scratch.
 

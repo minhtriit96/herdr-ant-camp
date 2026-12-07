@@ -15,10 +15,11 @@
 // a clearing to open its space.
 import { div, image, PathBuilder, Background } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { agents, terminals, focused, spaces, run, theme, checking, setShared, nextCommand } from "herdr";
+import { agents, terminals, focused, spaces, run, theme, checking, shared, setShared, nextCommand } from "herdr";
 import { ART, C, HEAD, MONO, PILE_KEY, LOG_KEY, antName, antSprite, colony, motion, phase, rng, stop, zoom, ago, statusWord } from "./kit.js";
 import { world, slotAround, slotFire, dist, ANT_SCALE, TENT_W, TENT_H } from "./world.js";
 import { txt, mono } from "./ui.js";
+import { larder, RATIONS_KEY } from "./pantry.js";
 
 const TICK = 100;
 const SPEED = 95; // px per second along the trails
@@ -600,6 +601,7 @@ export default class Forest {
       .children([...w.clearings.values()].flatMap((c) => this.clearing(c, t, live, focusedSpace, stages.get(c.id))))
       .children(this.tent(w, night, live, units.length))
       .children(this.campfire(w, live, night, resting))
+      .children(larder(w, shared(RATIONS_KEY), now))
       .children(this.leafPile(w))
       // dusk and night dim the woods; the ants and their marks stay readable on top
       .when(ph === "dusk", (el) => el.child(div().absolute().left(0).top(0).size_full().bg("#C77D591A")))

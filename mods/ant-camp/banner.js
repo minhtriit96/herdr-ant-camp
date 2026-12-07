@@ -6,11 +6,14 @@ import { h_flex, v_flex } from "gpui-base";
 import { agents, terminals, spaces, focused, theme, run, shared, window as win } from "herdr";
 import { ART, PILE_KEY, portrait, colony, motion, phase, stop, zoom } from "./kit.js";
 import { txt, head, mono, icon, iconButton, plaque } from "./ui.js";
+import { startReading } from "./pantry.js";
 
 export default class Banner {
   init(_p, cx) {
     this.now = new Date();
     this.width = 1200;
+    // the banner is always there, so it reads the rations for the clearings and the forest
+    startReading(cx);
     cx.timer.every(20_000, (cx) => {
       const d = new Date();
       if (d.getMinutes() !== this.now.getMinutes()) { this.now = d; cx.notify(); }

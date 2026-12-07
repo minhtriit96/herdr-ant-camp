@@ -26,6 +26,8 @@ export function world(W, H, spaces) {
   const front = { x: cx, y: tentBottom + 30 };
   const fire = { x: cx - 150, y: tentBottom + 26 };
   const pile = { x: cx + 128, y: tentBottom + 22 };
+  // the rations' bins stand against the tent's right side, above the leaf pile
+  const larder = { x: cx + 112, y: tentBottom - 12 };
 
   // clearings: alternately right and left of the tent, near ones first, on two rows
   // the left edge leaves room for the camp journal (bottom left, shown from 760px)
@@ -53,7 +55,7 @@ export function world(W, H, spaces) {
       clearings.set(s.id, c);
     });
   }
-  return { W, H, cx, groundTop, tentBottom, hub, front, fire, pile, clearings, roomy: W >= 760 };
+  return { W, H, cx, groundTop, tentBottom, hub, front, fire, pile, larder, clearings, roomy: W >= 760 };
 }
 
 /** Where an ant stands in its spot: a few places around a center, spreading out with more ants. */
