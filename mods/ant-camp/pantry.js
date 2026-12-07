@@ -10,7 +10,7 @@ import { txt, mono } from "./ui.js";
 import { forecast, verdict, level, tokens, when } from "./ration-math.js";
 
 export const RATIONS_KEY = "antcamp.rations";
-const AGENTS = [["claude", "Claude"], ["codex", "Codex"], ["vibe", "Vibe"]];
+const AGENTS = [["claude", "Claude"], ["codex", "Codex"]];
 
 /**
  * Reads the rations now and then: every 2 minutes while an ant works, else every 10. Run by the
@@ -59,7 +59,6 @@ function tip(r, now) {
   if (r.f && r.f.kind !== "stale") parts.push(`${r.label}: ${Math.round(r.f.pct)}% of the week used, ${Math.round(r.f.left)}% left`);
   else if (r.f) parts.push(`${r.label}: the week reset ${when(r.f.resets, now)}; no reading since`);
   else if (r.key === "claude") parts.push("Claude: no weekly reading. Claude Code hands its limits only to its statusline: add Ant Camp's tap (README, \"Claude's rations\")");
-  else if (r.key === "vibe") parts.push("Vibe: no weekly reading. Mistral Vibe shows its usage only in its own window and keeps no copy on this machine");
   else parts.push(`${r.label}: no weekly reading yet`);
   if (r.five && r.five.resets > now) parts.push(`5-hour window ${Math.round(r.five.pct)}%, resets ${when(r.five.resets, now)}`);
   parts.push(`${tokens(r.tokensToday)} tokens today`);

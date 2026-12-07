@@ -73,11 +73,6 @@ const GEAR = {
   // Antigravity: an earth-brown cap.
   agy: `<path d="M28.2 20.4 Q32.8 14.8 37.6 19.4 L41 20 Q40 21.4 37.2 21.2 L28.2 21.2 Z" fill="${P.earth}" stroke="#6F5940" stroke-width="0.6"/>`
     + `<circle cx="32.8" cy="16.4" r="0.9" fill="#6F5940"/>`,
-  // Mistral Vibe: a knitted beanie in warm stripes, with a pom-pom.
-  vibe: `<path d="M28.2 20.9 Q29.2 14.6 33.4 14.3 Q37.6 14.5 38.6 20.5 Z" fill="#E8963F" stroke="#A8622A" stroke-width="0.6"/>`
-    + `<path d="M28.5 19.1 Q33.4 18.1 38.3 18.7 L38.6 20.5 L28.2 20.9 Z" fill="${P.honey}" stroke="#B8914F" stroke-width="0.5"/>`
-    + `<path d="M29.7 16.6 Q33.4 15.3 37.1 16.3 L37.6 17.4 Q33.4 16.5 29.3 17.6 Z" fill="${P.terra}"/>`
-    + `<circle cx="33.6" cy="13.7" r="1.4" fill="${P.honey}" stroke="#B8914F" stroke-width="0.5"/>`,
   // Anything else: a little sage neckerchief.
   other: `<path d="M27.6 22 Q30.6 23.4 29.4 28 L27 27.4 Q28.2 24.4 26.6 22.6 Z" fill="#A9B79A" stroke="#7E8C6E" stroke-width="0.6"/>`
     + `<path d="M27.4 26.4 L25.6 29.4 L28.2 28.4 Z" fill="#A9B79A" stroke="#7E8C6E" stroke-width="0.5"/>`,

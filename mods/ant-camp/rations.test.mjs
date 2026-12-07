@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { forecast, verdict, level, merge, tokens, when, DAY_MS, HOUR_MS, WEEK_MS } from "./ration-math.js";
-import { codexWindows, codexEvents, claudeReplies, vibeCompletions, fromPowertools, fromTap, linesBack, collect } from "./rations.mjs";
+import { codexWindows, codexEvents, claudeReplies, fromPowertools, fromTap, linesBack, collect } from "./rations.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const NOW = new Date(2026, 11, 7, 12, 0).getTime(); // a Monday, noon local
@@ -97,16 +97,6 @@ test("claude: replies since midnight, newest first, stopping at the first older 
   assert.deepEqual(r.map((x) => [x.key, x.used]), [["c:rc", 10], ["b:rb", 10]]);
 });
 
-const vibeLine = (ts, used, type = "completion_succeeded") => JSON.stringify({ type: "core_input",
-  payload: { input: { command: { type, result: { usage: { total_tokens: used } } }, determinism: { time_unix_ms: ts } } } });
-
-test("vibe: completions since midnight from its journal, nothing else", () => {
-  const lines = [vibeLine(NOW - 2 * HOUR_MS, 50), vibeLine(NOW - 60_000, 70), vibeLine(NOW - 30_000, 9, "tool_succeeded"),
-    JSON.stringify({ type: "action_result", payload: { result: { type: "completion_succeeded", result: { usage: { total_tokens: 70 } } } } }),
-    vibeLine(NOW, 30)].reverse();
-  assert.deepEqual(vibeCompletions(lines, NOW - HOUR_MS).map((c) => c.used), [30, 70]);
-});
-
 test("power tools' cache: the peak when it keeps each session, else the highest", () => {
   const resets = new Date(NOW + DAY_MS).toISOString();
   const seen = fromPowertools(JSON.stringify({ sevenDay: 45, sevenDayResets: resets, week: { resets, peak: 56, seen: { a: [56, 1] } } }), NOW);
@@ -159,19 +149,14 @@ test("collect: a home with both agents", () => {
   utimesSync(join(cl, "s.jsonl"), new Date(NOW), new Date(NOW));
   mkdirSync(join(home, ".claude", "ant-camp"));
   writeFileSync(join(home, ".claude", "ant-camp", "rations.json"), JSON.stringify({ week: { pct: 33, resets: NOW + DAY_MS, at: NOW } }));
-  const vj = join(home, ".vibe", "logs", "session", "unified", "s1", "journal");
-  mkdirSync(vj, { recursive: true });
-  writeFileSync(join(vj, "0000000000000001.jsonl"), [vibeLine(NOW - 2 * DAY_MS, 999), vibeLine(NOW - 60_000, 400), vibeLine(NOW - 1000, 100)].join("\n") + "\n");
-  utimesSync(join(vj, "0000000000000001.jsonl"), new Date(NOW), new Date(NOW));
-  const saved = { CODEX_HOME: process.env.CODEX_HOME, CLAUDE_CONFIG_DIR: process.env.CLAUDE_CONFIG_DIR, VIBE_HOME: process.env.VIBE_HOME };
-  delete process.env.CODEX_HOME; delete process.env.CLAUDE_CONFIG_DIR; delete process.env.VIBE_HOME;
+  const saved = { CODEX_HOME: process.env.CODEX_HOME, CLAUDE_CONFIG_DIR: process.env.CLAUDE_CONFIG_DIR };
+  delete process.env.CODEX_HOME; delete process.env.CLAUDE_CONFIG_DIR;
   try {
     const out = collect(home, NOW);
     assert.equal(out.codex.week.pct, 46);
     assert.equal(out.codex.tokensToday, 1200);
     assert.equal(out.claude.week.pct, 33);
     assert.equal(out.claude.tokensToday, 30); // m1 once, m2 once
-    assert.deepEqual(out.vibe, { week: null, five: null, tokensToday: 500 });
     assert.equal(collect(mkdtempSync(join(tmpdir(), "ant-empty-")), NOW).claude, null);
   } finally {
     for (const [k, v] of Object.entries(saved)) if (v !== undefined) process.env[k] = v;
