@@ -11,9 +11,9 @@ This is a cozy campsite layout for [Herdr App](https://herdr.dev). Each coding a
 
 Spaces are clearings and tabs are trails. An agent that starts sub-agents (`hc run`) becomes a caped **captain**, and its squad marches behind it. Each troop shows its own status. Troops that finish hand their leaves to the captain, who carries the bundle home. An anthill grows in a clearing while an ant works there, and the trails wear footprints as leaves come home. Bins of grain by the tent, and a Rations card in the sidebar, show how much of Claude's and Codex's weekly limits is left and whether it lasts to the reset.
 
-![Ant Camp](preview.png)
+![Ant Camp](screenshot.png)
 
-![Ant Camp at night](preview-night.png)
+![Ant Camp at night](screenshot-night.png)
 
 ## Install
 
@@ -108,6 +108,7 @@ Run each one in its own tab. The gear depends on the app name you give:
 - `mods/ant-camp/rations.mjs`, `rations-tap.mjs`, `ration-math.js`: the rations' reader, the Claude statusline tap and the forecast. Test them with `node --test mods/ant-camp/rations.test.mjs`.
 - `tools/gen-art.mjs`: writes every SVG in `mods/ant-camp/art`. Run it with `node tools/gen-art.mjs`.
 - `RECIPE.md`: the brief to rebuild it from scratch.
+- `preview.png`: the 1280x800 gallery cover. `node tools/make-cover.mjs` draws it from `tools/cover.html` and `screenshot.png` with a headless Edge or Chrome.
 
 ## Credits
 

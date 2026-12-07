@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!-- The gallery cover (1280x800): the camp's name and promise on the left, pieces of the real
+     screenshot on the right and along the bottom. node tools/make-cover.mjs turns it into preview.png. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Fraunces"; font-weight: 700; src: url("../mods/ant-camp/fonts/Fraunces72ptSoft-Bold.ttf"); }
+  @font-face { font-family: "Fraunces"; font-weight: 600; src: url("../mods/ant-camp/fonts/Fraunces72ptSoft-SemiBold.ttf"); }
+  @font-face { font-family: "DM Sans"; font-weight: 400; src: url("../mods/ant-camp/fonts/DMSans-Regular.ttf"); }
+  @font-face { font-family: "DM Sans"; font-weight: 500; src: url("../mods/ant-camp/fonts/DMSans-Medium.ttf"); }
+  @font-face { font-family: "DM Sans"; font-weight: 700; src: url("../mods/ant-camp/fonts/DMSans-Bold.ttf"); }
+  :root { --oat: #F4EFE4; --moss: #7C8968; --ink: #343D32; --terra: #C77D59; --honey: #E7BF79; --sage: #DCE3D1; --earth: #94785A; }
+  html, body { margin: 0; width: 1280px; height: 800px; overflow: hidden; }
+  body { position: relative; background: linear-gradient(165deg, #F7F2E8 0%, var(--oat) 45%, #E6E6D6 100%); font-family: "DM Sans"; color: var(--ink); }
+  .shot { position: absolute; background-image: url("../screenshot.png"); background-repeat: no-repeat; }
+  .card { border-radius: 14px; box-shadow: 0 22px 44px -14px rgba(52, 61, 50, 0.42), 0 0 0 1px rgba(52, 61, 50, 0.10); }
+  .forest { left: 0; top: 512px; }
+  .fade { position: absolute; left: 0; right: 0; top: 512px; height: 34px; background: linear-gradient(#E9E7D8, rgba(233, 231, 216, 0)); }
+  .label { position: absolute; left: 76px; top: 86px; display: flex; align-items: center; gap: 14px; font-weight: 700; font-size: 21px; letter-spacing: 0.14em; }
+  .label i { width: 8px; height: 26px; background: var(--terra); border-radius: 2px; }
+  h1 { position: absolute; left: 70px; top: 112px; margin: 0; font-family: "Fraunces"; font-weight: 700; font-size: 118px; letter-spacing: -0.01em; }
+  .tag { position: absolute; left: 76px; top: 262px; font-family: "Fraunces"; font-weight: 600; font-size: 33px; color: var(--moss); }
+  .cap { position: absolute; left: 76px; top: 330px; width: 540px; font-weight: 500; font-size: 23px; line-height: 1.42; color: #6F5940; }
+</style>
+</head>
+<body>
+  <div class="shot forest" data-crop="278,762,1200,270" data-width="1280"></div>
+  <div class="fade"></div>
+
+  <div class="label"><i></i>HERDR LAYOUT</div>
+  <h1>Ant Camp</h1>
+  <div class="tag">Many little ants. One big mission.</div>
+  <div class="cap">Your coding agents become a colony: they forage, flag you down and carry leaves home.</div>
+
+  <div class="shot card" data-crop="668,8,442,34" data-width="560" style="left: 658px; top: 62px; border-radius: 26px;"></div>
+  <div class="shot card" data-crop="10,498,244,207" data-width="372" style="left: 846px; top: 146px;"></div>
+
+<script>
+  // a piece of the screenshot: crop x,y,w,h scaled to the given width
+  for (const el of document.querySelectorAll(".shot")) {
+    const [x, y, w, h] = el.dataset.crop.split(",").map(Number);
+    const k = Number(el.dataset.width) / w;
+    Object.assign(el.style, {
+      width: `${w * k}px`, height: `${h * k}px`,
+      backgroundSize: `${1920 * k}px ${1032 * k}px`,
+      backgroundPosition: `${-x * k}px ${-y * k}px`,
+    });
+  }
+</script>
+</body>
+</html>
