@@ -31,12 +31,12 @@ Top to bottom:
       - A red flag badge with the blocked count.
     - Inside each card, one row per tab, radius 8. The selected tab is `selected`. Each row has a dotted trail icon tinted by the tab's status, the tab name, and "N panes" when the tab is split.
     - Under each tab, one chip per agent, 24px tall: a 20px round portrait on sage mist (`#DCE3D1`), the ant's name, and a status dot. Blocked chips get a red outline and focused chips an `accent` one.
-    - **Rations** card above the buttons, radius 10, `surface` with a `border` outline: "Rations" and "this week" (`dim`), then one row per agent used on this machine (Claude, Codex):
-      - a portrait in that agent's gear, its name, and "N% left" of its weekly limit (`muted`; honey when 30% or less is left, `blocked` when it runs short)
-      - a 6px bar of what is left, moss, honey or `blocked` the same way
-      - the verdict in 10px: "lasts to reset · Thu 15:21", "runs short ~tomorrow 20:30 · resets Wed 18:14", "out until …", or "reset … · no reading since"
-      - with no weekly reading: "no weekly reading" and the tokens used today instead of the bar.
-      It is hidden until the first reading, and when neither agent was ever used here.
+    - **Rations** card above the buttons, kept small so the clearings keep their room: radius 10, `surface` with a `border` outline, one 18px line per agent used on this machine (Claude, Codex):
+      - a 16px portrait in that agent's gear and its name (11px, 600)
+      - a 5px bar of what its weekly limit has left, moss (honey when 30% or less is left, `blocked` when it runs short), and the share left in mono ("54%")
+      - with no weekly reading: "no weekly reading" and the tokens used today ("105M today") instead of the bar
+      - when the week runs short, a red line under it: "runs short ~tomorrow 20:30 · resets Wed 18:14"
+      The hover says the rest: used and left, the verdict ("lasts to reset · Thu 15:21"), the 5-hour window, today's tokens and when it was read. The card is hidden until the first reading, and when neither agent was ever used here.
     - At the bottom, two buttons: **+ New trail** and **+ New clearing**.
     - With no spaces, a tent and "The camp is quiet." show instead.
   - **The tent**: a frame around the terminals.
@@ -187,7 +187,7 @@ Top to bottom:
 
 - `herdr-app check ~/.config/herdr-app/mods/ant-camp` passes. `herdr-app do layout.switch '{"name":"Ant-Camp"}'` shows the layout, and `herdr-app status` lists no errors.
 - `node --test mods/ant-camp/rations.test.mjs` passes, and `node mods/ant-camp/rations.mjs` prints a reading for every agent used on the machine.
-- With Codex used this week, the sidebar's Rations card shows its "N% left" and the forest a Codex bin with the same N. A Claude Code session with the tap in its statusline adds a Claude row and bin after its next reply; without it the row says "no weekly reading".
+- With Codex used this week, the sidebar's Rations card shows its share left and the forest a Codex bin with the same N%. A Claude Code session with the tap in its statusline adds a Claude row and bin after its next reply; without it the row says "no weekly reading".
 - With `node tools/demo-ant.mjs claude working:10 done` in a tab:
   - a scarfed ant forages in that space's clearing
   - after 10s it walks the trail carrying a leaf

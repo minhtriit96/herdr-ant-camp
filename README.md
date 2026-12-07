@@ -58,7 +58,7 @@ Then merge `keys.json` into your own keys file.
 
 ## Rations
 
-The Rations card and the grain bins show each agent's weekly limit as food in store: how much is left, and whether this week's pace lasts to the reset ("lasts to reset · Thu 15:21" or "runs short ~tomorrow 20:30"). They use real readings only. The banner runs `node` on `mods/ant-camp/rations.mjs` every few minutes, so you need Node.js 18 or newer. It reads local files and nothing goes over the network:
+The Rations card and the grain bins show each agent's weekly limit as food in store: how much is left, and whether this week's pace lasts to the reset. Hover a row or a bin for "lasts to reset · Thu 15:21"; a week that runs short says "runs short ~tomorrow 20:30" in red. They use real readings only. The banner runs `node` on `mods/ant-camp/rations.mjs` every few minutes, so you need Node.js 18 or newer. It reads local files and nothing goes over the network:
 
 - **Codex**: its own session files (`~/.codex/sessions`) carry the account's limits. Nothing to set up.
 - **Claude**: Claude Code gives its weekly limit only to its statusline (Pro, Max and Ultra plans). Until a statusline keeps it, the card says "no weekly reading" and shows today's tokens.

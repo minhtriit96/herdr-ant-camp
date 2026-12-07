@@ -66,13 +66,16 @@ function tip(r, now) {
   return parts.join("\n");
 }
 
-/** The clearings' card: one row per agent, what its week has left and what that means. Null until first read. */
+/**
+ * The clearings' card, kept small so the clearings keep their room: one line per agent (its
+ * face, name, a bar of what its week has left and the share), and the verdict under it only when
+ * the week runs short. The rest is in the hover. Null until the first reading.
+ */
 export function rationsCard(t, data, now) {
   if (!data) return null;
+  const frame = () => v_flex().id("rations").mx(10).mb(8).px(8).py(7).gap(6).rounded(10).bg(t.surface).border_1().border_color(t.border);
   if (data.error) {
-    return v_flex().mx(10).mb(8).p(8).gap(2).rounded(10).bg(t.surface).border_1().border_color(t.border)
-      .tooltip(data.error)
-      .child(txt("Rations", 12, t.foreground, 700))
+    return frame().tooltip(`Rations: couldn't run node (${data.error})`)
       .child(txt("Rations need Node.js to read.", 11, t.dim, 500));
   }
   const list = rations(data, now);
@@ -80,22 +83,21 @@ export function rationsCard(t, data, now) {
   const row = (r) => {
     const bar = r.f && r.f.kind !== "stale";
     const left = bar ? Math.round(r.f.left) : null;
-    const sub = r.error ? "couldn't read" : r.f ? verdict(r.f, now) : r.key === "claude" ? "no weekly reading" : "no reading yet";
-    return v_flex().id(`ration-${r.key}`).gap(3).tooltip(tip(r, now))
-      .child(h_flex().gap(6).items_center()
-        .child(portrait({ program: { key: r.key } }, { size: 18 }))
-        .child(txt(r.label, 12, t.foreground, 600))
-        .child(div().flex_1())
-        .child(bar ? mono(`${left}% left`, 11, r.lvl ? tone(t, r) : t.muted, 600) : mono(`${tokens(r.tokensToday)} today`, 10, t.dim)))
-      .when(bar, (el) => el.child(div().h(6).w_full().rounded(3).bg(t.border).overflow_hidden()
-        .child(div().h_full().w(`${Math.max(2, Math.min(100, left))}%`).rounded(3).bg(tone(t, r)))))
-      .child(txt(sub, 10, r.lvl === 2 ? t.blocked : t.dim, 500).truncate());
+    const quiet = r.error ? "couldn't read" : r.f ? "no reading since reset" : "no weekly reading";
+    return v_flex().id(`ration-${r.key}`).gap(2).tooltip(`Rations this week\n${tip(r, now)}${r.f ? `\n${verdict(r.f, now)}` : ""}`)
+      .child(h_flex().gap(6).items_center().h(18)
+        .child(portrait({ program: { key: r.key } }, { size: 16 }))
+        .child(txt(r.label, 11, t.foreground, 600).w(42).flex_none())
+        .when(bar, (el) => el
+          .child(div().flex_1().h(5).rounded(3).bg(t.border).overflow_hidden()
+            .child(div().h_full().w(`${Math.max(2, Math.min(100, left))}%`).rounded(3).bg(tone(t, r))))
+          .child(mono(`${left}%`, 10, r.lvl ? tone(t, r) : t.muted, 600).w(30).flex_none().text_right()))
+        .when(!bar, (el) => el
+          .child(txt(quiet, 10, t.dim, 500).flex_1().min_w(0).truncate())
+          .child(mono(`${tokens(r.tokensToday)} today`, 9, t.dim).flex_none())))
+      .when(r.lvl === 2, (el) => el.child(txt(verdict(r.f, now), 10, t.blocked, 600).pl(22).truncate()));
   };
-  return v_flex().id("rations").mx(10).mb(8).p(8).gap(7).rounded(10).bg(t.surface).border_1().border_color(t.border)
-    .child(h_flex().gap(6).items_center()
-      .child(txt("Rations", 12, t.foreground, 700))
-      .child(txt("this week", 10, t.dim, 500)))
-    .children(list.map(row));
+  return frame().children(list.map(row));
 }
 
 /** The forest's bins by the tent: grain as high as the week has left; none without a reading. */
