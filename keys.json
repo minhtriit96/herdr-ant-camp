@@ -1,0 +1,5 @@
+{
+  "layout:Ant-Camp": {
+    "ctrl-shift-j": { "command": "layout.toggle", "args": { "id": "forest" } }
+  }
+}

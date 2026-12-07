@@ -1,0 +1,11 @@
+{
+  "place": "none",
+  "title": "Ant Camp",
+  "palette": [
+    {
+      "title": "Ant Camp: empty the leaf pile",
+      "command": "ant-camp.reset",
+      "words": "leaves journal clear"
+    }
+  ]
+}

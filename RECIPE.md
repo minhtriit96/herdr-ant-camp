@@ -1,0 +1,189 @@
+# Ant Camp
+
+A cozy campsite for your coding agents. Each agent is a little ant and the terminal sits inside the tent. Below it the forest shows the whole colony. A space is a clearing in the woods and a tab is a trail. Working ants forage in their clearing, and an ant that needs you stops under a flashing red flag. An ant that finishes carries a leaf home to the pile by the tent, and resting ants doze by the campfire. An agent that starts sub-agents becomes a caped captain, and its squad marches behind it. Light (oat milk) and night (forest ink) themes follow the system. *Many little ants. One big mission.*
+
+![Ant Camp](preview.png)
+
+## What you see
+
+Top to bottom:
+
+- **Banner**, 52px, `chrome` background with a 1px `border` line under it. It drags the window, and a double-click maximizes it. From left to right:
+  - A 30x26 tent logo, then "HERDR" (Fraunces 72pt Soft, 17px, 700) above "the little ant camp" (DM Sans 11px, italic, `muted`).
+  - A divider, then the breadcrumb: a signpost, the clearing (space) name, `›`, a dotted trail icon and the tab name.
+  - Four pill plaques, 28px tall, radius 14, `surface` with a `border` outline:
+    - **ants**: a portrait and the agent count.
+    - **foraging**: a `working` dot and the working count.
+    - **need you**: a red flag and the blocked count. It turns terracotta when the count is above 0.
+    - **brought home**: a leaf and the pile count. Hidden below 900px.
+  - The tagline "Many little ants. One big mission." in `dim` italic, shown only above 1400px.
+  - A "motion" chip showing the current Motion option.
+  - A sun (08:00–17:30) or moon icon, then the clock (IBM Plex Mono 13px).
+  - Minimize, maximize/restore and close buttons, where the system draws none (Windows, Linux). Close turns `blocked`-red on hover.
+- **Middle row**: the sidebar on the left and the tent on the right, with a 1px `border` divider between them.
+  - **Clearings sidebar**: 264px (200–420), `chrome`.
+    - Heading "Clearings" (Fraunces 16px) with the space count.
+    - Then one card per space, radius 12. The shown space's card uses `background` with an `input` outline. The others use `chrome` with a `border` outline.
+    - Each card has:
+      - A signpost.
+      - The space name (Fraunces 14px).
+      - "N ants · \<status word\>" in that status's colour.
+      - A red flag badge with the blocked count.
+    - Inside each card, one row per tab, radius 8. The selected tab is `selected`. Each row has a dotted trail icon tinted by the tab's status, the tab name, and "N panes" when the tab is split.
+    - Under each tab, one chip per agent, 24px tall: a 20px round portrait on sage mist (`#DCE3D1`), the ant's name, and a status dot. Blocked chips get a red outline and focused chips an `accent` one.
+    - At the bottom, two buttons: **+ New trail** and **+ New clearing**.
+    - With no spaces, a tent and "The camp is quiet." show instead.
+  - **The tent**: a frame around the terminals.
+    - Top, 22px: a 10px terracotta canvas band (`#C77D59`, or `#9E5C3D` on dark themes) with a dashed stitch line. Under it hangs bunting, 14x13 triangles in honey, moss, terra and sage, 26px apart.
+    - Left and right, 12px each: wooden poles (`#94785A`) with rope lashings every 140px.
+    - Bottom, 12px: an earth sill (`#B49A7C`) with tufts of grass.
+    - Inside, the active tab on `canvas` with 8px padding. Panes are 8px apart, radius 8, with a 1px `border` outline. The focused pane gets a 2px `accent` outline (terracotta on light themes, honey on dark ones). A single pane is framed too.
+    - **Pane header**, 30px:
+      - With an agent: a 22px portrait of the ant, its name (13px, 700), "\<program\> · \<gear\>", and a status pill (dot and word in the status colour).
+      - Without one: a mini tent and the program name.
+      - Then the terminal title (`muted`, truncated) and the folder (a folder icon and the last path part) with its git branch.
+      - Then split right, split down, zoom and close buttons, 22px each.
+      - The focused pane's header is `selected` with an `accent` line under it.
+- **Forest**: 270px (180–420). The camp is seen from the side.
+  - **Sky**: the top 58px, a gradient that follows the clock:
+    - dawn: `#F3E2C8` to `#DCE3D1`
+    - day: `#E4EBDC` to `#DCE3D1`
+    - dusk: `#EFC9A4` to `#D8C9B8`
+    - night: `#1F2A2C` to `#2B3631`, with twinkling stars
+  - A far line of pale pines, with nearer pines and oaks at both ends.
+  - **Ground**: `#E7DCC4`, or `#4C5241` at night. It is sprinkled with seeded grass, flowers, stones, ferns, mushrooms, acorns and bushes, kept off the tent and the clearings.
+  - **The tent**: 160x130 and centred, its base at y = min(H−52, 196). It has a glowing honey doorway, a lantern, and a wooden "HERDR" sign to its left.
+  - **The campfire**: 150px left of the tent. Two flame drawings flicker.
+  - **The leaf pile**: 128px right of the tent. Up to 18 leaves in green, gold and rust are drawn, with a "N leaves" label.
+  - **The clearings**, one per space, are pale ellipses (rx 36–74, ry 19). Spaces alternate right and left of the tent, nearest first, on two rows: 116px down and H−44.
+    - Each has a wooden signpost with the space's name (Fraunces 11px, oat on earth) and a status dot. The shown space's signpost has a honey outline.
+  - **The trails** join the tent's front to each clearing. They are bezier curves drawn as a 10px `#CDBB9C` band with a dotted `#94785A` centre line. Short trails also link the yard to the fire and the pile.
+  - **The ants** are side-view sprites, 35x32 (0.8 × 44x40). Captains are 0.94 and troops 0.66. Each wears gear for its program:
+    - Claude: terracotta scarf
+    - Codex: moss backpack
+    - pi: leaf hat
+    - Gemini: honey satchel
+    - Antigravity: brown cap
+    - anything else: a sage neckerchief
+  - **Captains** wear a honey cape with a moss lining and hold a staff with a terracotta pennant. A plate under them always shows "<name> · <squad size>". Leaves a troop handed over ride as a bundle on the captain's back.
+  - **Anthill** (48x26 at full size): rises in a clearing while an ant works there. It is 26px wide under 3 minutes, 36px under 15 minutes, and 46px after that. It is drawn at the clearing's inner edge.
+  - **Footprints**: paired 2px dots along a trail, one per leaf brought home from that clearing, up to 14.
+  - **Camp journal**: bottom left, 260px wide, oat with an earth outline. It shows the last 4 events with their age. It is hidden below 760px.
+  - Dusk adds a warm terracotta tint and night a dark veil. The ants stay bright on top.
+
+## How it behaves
+
+- **working**: the ant forages in its space's clearing, facing the centre. Its legs scurry, it bobs, and crumbs fly up. Its tab's trail icon and its space's dot turn `working`.
+- **blocked**: the ant stops in its clearing with a red ring under it, a flashing red flag, a "needs you" pill and its name shown. The sidebar chip gets a red outline, the space shows a flag badge, and the "need you" plaque turns red. Clicking that plaque focuses the most recently blocked agent (`agent.focus`).
+- **done**: the ant carries a leaf home. It walks along its clearing's trail to the tent's front and then to the pile, where the leaf lands: the pile grows and the count goes up. Then it waits beside the pile with a honey sparkle.
+- **idle**: the ant dozes by the campfire, in a ring facing the fire, with a floating "z". If an agent goes straight from working to idle, it first takes its leaf to the pile, pauses there for 0.7s, then goes to the fire.
+- **When a status changes**, the ant walks there along the trails at 95 px/s, facing the way it walks. An ant changing course mid-walk starts from where it is.
+- **Captain and squad**:
+  - A pane agent that starts sub-agents with `hc run` becomes a captain. Its live sub-agents that report a status are its troops, grandchildren included.
+  - Troops work, rest and wait beside their captain: in its clearing, in the ring round the fire, or by the pile.
+  - When the captain moves, troops follow along the same trails in single file, each setting off 320ms after the one before.
+  - Each troop shows its own status: a flag when blocked, crumbs when working, a held-up leaf and a sparkle when it has finished.
+  - A finished troop holds its leaf until the squad is home, then puts it on the pile.
+  - A troop that leaves while holding a leaf hands it to the captain ("handed its leaf to"). The captain carries it as a bundle and puts it down with its own: "brought 2 leaves home".
+  - A new recruit steps out of its captain and walks to its place.
+- **Gaining and losing ants**: a new agent appears in its spot without walking. An agent that goes away simply leaves, and a troop goes "back to the nest".
+- **Names**: unique across the colony, picked from 24 names by address. A newcomer never takes a name already in the camp. A pane's own name wins.
+- **The campfire glow** widens and warms with each ant resting there, up to 5.
+- **Journal entries**: "joined <captain>'s squad", "finished its part for", "handed its leaf to", "set off foraging", "needs you", "brought a leaf home from \<space\>", "is resting by the fire", "joined the camp" and "left the camp".
+- **Clicks**:
+  - An ant in the forest, or its chip in the sidebar, focuses that agent.
+  - A clearing's signpost or a sidebar card selects that space.
+  - A trail row selects that tab.
+  - **+ New trail** runs `tab.new` and **+ New clearing** runs `space.new`.
+  - Pane header buttons split, zoom or close that pane.
+  - The motion chip opens Settings > Look.
+- **Hovers**: ants, chips, plaques, the tent and the pile show tooltips (name, program, status, how long, space › tab).
+- **Keys**:
+  - `ctrl-shift-j` toggles the forest. It comes from this layout's `keys.json` section.
+  - `ctrl-shift-b` toggles the sidebar. It is Herdr's global key, and the sidebar's id is `sidebar`.
+- **Motion option** (Settings > Look):
+  - **Full** is everything above.
+  - **Calm**: ants still walk to show a change, but nothing flashes, bobs or flickers.
+  - **Still**: nothing moves at all. Ants appear in their new spot, and leaves land at once.
+- **The sky** follows the clock: dawn 05:30, day 08:00, dusk 17:30, night 20:00. At night the door and fire glow brighter and fireflies drift.
+- **The pile** survives restarts and is shared with the banner's plaque. The command palette entry **Ant Camp: empty the leaf pile** (`ant-camp.reset`) sets it back to 0 and clears the journal.
+
+## Built from
+
+- **Layout** `layouts/Ant-Camp.json`: a root `column` with no title bar.
+  - Root settings:
+    - `theme {light: "Ant-Camp", dark: "Ant-Camp-Night"}`
+    - `font` "IBM Plex Mono" at 14, `ui_font` "DM Sans"
+    - `terminal_padding [10, 8]`
+    - `background canvas`
+    - `preview layouts/Ant-Camp.png`
+    - option `motion` (choice full/calm/still)
+  - Children:
+    - `banner`: block, 52px fixed, `window_drag`.
+    - `camp`: row with a `border` divider.
+      - `sidebar`: column, 264px (200–420), holding the `clearings` block.
+      - `tent`: column, not resizable, holding:
+        - `rail-top` (22px)
+        - `inside`: a row of `rail-left` (12px), `main`, `rail-right` (12px)
+        - `rail-bottom` (12px)
+    - `forest`: block, 270px (180–420).
+  - `main` is `{tab: "active"}` with padding 8. Its pane frame: `gap 8`, `radius 8`, `background "background"`, `border {1, border}`, `focus {2, accent}`, `lone true`, and `header {mod ant-camp, props {role: "pane"}, height 30, position top, reveal always}`.
+- **Themes**: `themes/Ant-Camp.json` (oat `#F4EFE4`, ink `#343D32`, accent terracotta) and `themes/Ant-Camp-Night.json` (`#262D25`, `#E9E2D2`, accent honey). Each sets all panel colours and 16 ANSI colours.
+- **Mod** `mods/ant-camp`: one mod. `main.js` picks a role from `props.role`. With no role (a bare `herdr-app check`) it stacks every role.
+  - `banner.js`
+  - `clearings.js`
+  - `rail.js` (`props.side`: top, left, right or bottom)
+  - `pane.js` (`props.pane`)
+  - `forest.js` with `world.js` (geometry: tent, yard, clearings, bezier trails, slots)
+  - `colony()` in `kit.js` builds the units: `agents()` plus the troops from `terminals()`. It climbs `parent` to the agent, keeps only `state: "live"` terminals with a `status`, and maps `error` to blocked. Banner, sidebar, pane header and forest all use it.
+  - Shared: `kit.js` (palette, fonts, names, gear, status words, motion, portraits) and `ui.js`.
+- **`herdr` functions**: `agents()`, `terminals()`, `spaces()`, `panes()`, `focused()`, `theme()`, `settings()`, `layoutOptions()`, `props()`, `shared` / `setShared("antcamp.pile")`, `window()`, `checking()`, `nextCommand()` (the forest listens for `reset`, declared as a `palette` entry in `mod.json`), and `localStorage` (`antcamp.pile`, `antcamp.journal`, `antcamp.wear`).
+- **Commands**: `agent.focus {terminal}`, `space.select {id}`, `tab.select {id}`, `tab.new`, `space.new`, `pane.focus`, `pane.split {pane, direction}`, `pane.zoom`, `pane.close`, `window.minimize|maximize|close`, `app.settings {section: "look"}`, `layout.toggle {id: "forest"}`.
+- **Animation**: all native (`loop` on opacity/top, `transition` on left/top). Walk frames are two leg drawings crossfading. The only timers:
+  - a 100ms data timer, only while an ant walks, to start each leg
+  - a once-a-minute clock in the banner, forest and sidebar
+- **Art**: `tools/gen-art.mjs` writes every SVG in `mods/ant-camp/art`:
+  - ants in poses stand, a and b, facing right and mirrored left
+  - gear per kind, the carried leaf, the captain's cape, staff and bundle, and the anthill
+  - tent, mini tent, sign, signpost, fire logs, two flames, lantern
+  - leaves, flag, spark, crumb, pines, oak, bush, grass, mushroom, stone, acorn, fern, flower, firefly, sun, moon, bunting, rope
+  - tinted `i-*.svg` icons
+- **Fonts**: static TTFs in `mods/ant-camp/fonts`, all OFL with licences included: Fraunces 72pt Soft (SemiBold, Bold), DM Sans (Regular, Medium, Bold) and IBM Plex Mono (Regular, Medium, SemiBold).
+- **No programs run, no network, no files read**.
+
+## Watch out
+
+- **No rotation in GPUI**: ants are side views, so every sprite and accessory needs a right and a mirrored left file. Walking is two leg frames crossfading on opacity loops, not a frame timer.
+- **Declare transitions every render**: `transition("left"/"top")` must be on every render (16ms when standing). GPUI only animates changes made after a transition exists, so adding it on the render that sets the first target makes that leg jump.
+- **Sizes**: `on_size_change` sizes are window pixels. Divide them by `settings().zoom`.
+- **`paint_path`**: it lives on the window object. Use `globalThis.window.paint_path`, because `window` may be shadowed by herdr's `window()` import. Coordinates are px inside the element, so give it `absolute().left(0).top(0).size_full()`.
+- **`flex_shrink()`** needs a number in this build. Calling it bare fails the check with "expected a number, got nil".
+- **Font family names** come from the files, not the file names: "Fraunces 72pt Soft", "DM Sans" and "IBM Plex Mono". Variable fonts were avoided.
+- **Sub-agents are not in `agents()`** (they have no pane). They come from `terminals()`, whose rows carry `parent`, `status`, `program`, `report.app`, `state` and `created_ms`. `agent.focus {terminal}` works on them too.
+- **Size first**: the forest renders once at a default size before `on_size_change` reports the real one. A resize snaps every ant to its new spot. Walking there would make every ant stroll across the scene on start.
+- **Herdr turns working→idle into `done`** when you weren't looking. Count leaves on both paths, but only once per walk. Ants already done or idle when the forest starts don't add leaves.
+- **Colours**: dark ant sprites vanish on night panels, so the sidebar, banner and headers draw ants on a sage-mist disc.
+- **Space limit**: the scene fits about 6–8 spaces before clearings crowd. A big squad (6 or more) crowds its clearing. The left zone starts at 390px to leave room for the journal. Very long space names are cut at 18 characters on signposts.
+- **Notifications**: Herdr's toasts appear bottom right, over the forest's right edge.
+- **Reduced motion**: the camp can't read the system's reduced-motion setting. The Motion option is the switch: Calm or Still.
+
+## Done when
+
+- `herdr-app check ~/.config/herdr-app/mods/ant-camp` passes. `herdr-app do layout.switch '{"name":"Ant-Camp"}'` shows the layout, and `herdr-app status` lists no errors.
+- With `node tools/demo-ant.mjs claude working:10 done` in a tab:
+  - a scarfed ant forages in that space's clearing
+  - after 10s it walks the trail carrying a leaf
+  - the pile and the "brought home" plaque each go up by one
+- With `node tools/demo-ant.mjs codex working:6 blocked`:
+  - the ant stops under a flashing flag with "needs you"
+  - the plaque shows 1 in red
+  - clicking the plaque focuses that tab
+- With `node tools/demo-ant.mjs claude working:16 done --squad codex:working:6:done --squad gemini:working:8:done:2:exit --squad agy:working:10:blocked`:
+  - the claude ant is a caped captain with "· 3"
+  - the sidebar shows "squad of 3" and the pane header shows "captain of 3"
+  - codex holds up a leaf, gemini hands its leaf over (bundle on the captain's back), and agy gets a flag
+  - at 16s the squad files home behind the captain, the journal says "brought 2 leaves home", and the pile counts 3 leaves
+- Clicking an ant focuses its terminal, and the honey ring moves to it.
+- `ctrl-shift-j` hides and shows the forest, and `ctrl-shift-b` the sidebar.
+- Motion: Still stops every loop, and ants appear in their new spots.
+- With the system in dark mode, the panels switch to Ant-Camp-Night.

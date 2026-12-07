@@ -1,0 +1,55 @@
+{
+  "id": "root",
+  "type": "column",
+  "title": "Ant Camp",
+  "preview": "layouts/Ant-Camp.png",
+  "titlebar": "none",
+  "theme": { "light": "Ant-Camp", "dark": "Ant-Camp-Night" },
+  "font": "IBM Plex Mono",
+  "font_size": 14,
+  "ui_font": "DM Sans",
+  "terminal_padding": [10, 8],
+  "background": "canvas",
+  "options": {
+    "motion": {
+      "kind": "choice",
+      "label": "Motion",
+      "description": "Full: ants walk, fires flicker, flags flash. Calm: ants still walk to show a change, nothing else moves. Still: nothing moves.",
+      "default": "full",
+      "choices": [
+        { "value": "full", "label": "Full" },
+        { "value": "calm", "label": "Calm" },
+        { "value": "still", "label": "Still" }
+      ]
+    }
+  },
+  "children": [
+    { "id": "banner", "type": "block", "size": { "px": 52 }, "min": 52, "max": 52, "window_drag": true,
+      "content": { "mod": "ant-camp", "props": { "role": "banner" } } },
+    { "id": "camp", "type": "row", "size": { "weight": 1 }, "divider": { "width": 1, "color": "border" },
+      "children": [
+        { "id": "sidebar", "type": "column", "size": { "px": 264 }, "min": 200, "max": 420,
+          "children": [
+            { "id": "clearings", "type": "block", "content": { "mod": "ant-camp", "props": { "role": "clearings" } } }
+          ] },
+        { "id": "tent", "type": "column", "size": { "weight": 1 }, "resizable": false, "background": "canvas",
+          "children": [
+            { "id": "rail-top", "type": "block", "size": { "px": 22 }, "content": { "mod": "ant-camp", "props": { "role": "rail", "side": "top" } } },
+            { "id": "inside", "type": "row", "size": { "weight": 1 }, "resizable": false,
+              "children": [
+                { "id": "rail-left", "type": "block", "size": { "px": 12 }, "content": { "mod": "ant-camp", "props": { "role": "rail", "side": "left" } } },
+                { "id": "main", "type": "block", "size": { "weight": 1 }, "padding": 8, "background": "canvas",
+                  "content": { "tab": "active",
+                    "pane": { "gap": 8, "radius": 8, "background": "background", "lone": true,
+                              "border": { "width": 1, "color": "border" },
+                              "focus": { "width": 2, "color": "accent" },
+                              "header": { "content": { "mod": "ant-camp", "props": { "role": "pane" } }, "height": 30, "position": "top", "reveal": "always" } } } },
+                { "id": "rail-right", "type": "block", "size": { "px": 12 }, "content": { "mod": "ant-camp", "props": { "role": "rail", "side": "right" } } }
+              ] },
+            { "id": "rail-bottom", "type": "block", "size": { "px": 12 }, "content": { "mod": "ant-camp", "props": { "role": "rail", "side": "bottom" } } }
+          ] }
+      ] },
+    { "id": "forest", "type": "block", "size": { "px": 270 }, "min": 180, "max": 420,
+      "content": { "mod": "ant-camp", "props": { "role": "forest" } } }
+  ]
+}
