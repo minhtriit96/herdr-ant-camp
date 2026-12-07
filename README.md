@@ -9,7 +9,7 @@ This is a cozy campsite layout for [Herdr App](https://herdr.dev). Each coding a
 - **done**: the ant carries a leaf home to the pile by the tent.
 - **idle**: the ant dozes by the campfire.
 
-Spaces are clearings and tabs are trails. An agent that starts sub-agents (`hc run`) becomes a caped **captain**, and its squad marches behind it. Each troop shows its own status. Troops that finish hand their leaves to the captain, who carries the bundle home. An anthill grows in a clearing while an ant works there, and the trails wear footprints as leaves come home. Bins of grain by the tent, and a Rations card in the sidebar, show how much of Claude's and Codex's weekly limits is left and whether it lasts to the reset.
+Spaces are clearings and tabs are trails. An agent that starts sub-agents (`hc run`) becomes a caped **captain**, and its squad marches behind it. Each troop shows its own status. Troops that finish hand their leaves to the captain, who carries the bundle home. An anthill grows in a clearing while an ant works there, and the trails wear footprints as leaves come home. Bins of grain by the tent, and a Rations card in the sidebar, show how much of Claude's, Codex's and Antigravity's weekly limits is left and whether it lasts to the reset.
 
 ![Ant Camp](screenshot.png)
 
@@ -58,9 +58,10 @@ Then merge `keys.json` into your own keys file.
 
 ## Rations
 
-The Rations card and the grain bins show each agent's weekly limit as food in store: how much is left, and whether this week's pace lasts to the reset. Hover a row or a bin for "lasts to reset · Thu 15:21"; a week that runs short says "runs short ~tomorrow 20:30" in red. They use real readings only. The banner runs `node` on `mods/ant-camp/rations.mjs` every few minutes, so you need Node.js 18 or newer. It reads local files and nothing goes over the network:
+The Rations card and the grain bins show each agent's weekly limit as food in store: how much is left, and whether this week's pace lasts to the reset. Hover a row or a bin for "lasts to reset · Thu 15:21"; a week that runs short says "runs short ~tomorrow 20:30" in red. They use real readings only. The banner runs `node` on `mods/ant-camp/rations.mjs` every few minutes, so you need Node.js 18 or newer. It reads local files and asks no server itself; only Antigravity's own `agy usage` reaches Google, as it does when you run it:
 
 - **Codex**: its own session files (`~/.codex/sessions`) carry the account's limits. Nothing to set up.
+- **Antigravity**: `agy usage --json`, at most every 10 minutes (it takes a few seconds). Its models share limits in groups (Gemini; Claude and GPT); the row shows the group with the least of its week left, and the hover lists the others. Nothing to set up, as long as `agy` is on your PATH.
 - **Claude**: Claude Code gives its weekly limit only to its statusline (Pro, Max and Ultra plans). Until a statusline keeps it, the card says "no weekly reading" and shows today's tokens.
 
 ### Claude's rations

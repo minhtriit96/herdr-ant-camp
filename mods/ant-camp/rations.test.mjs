@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { forecast, verdict, level, merge, tokens, when, DAY_MS, HOUR_MS, WEEK_MS } from "./ration-math.js";
-import { codexWindows, codexEvents, claudeReplies, fromPowertools, fromTap, linesBack, collect } from "./rations.mjs";
+import { codexWindows, codexEvents, claudeReplies, agyUsage, fromPowertools, fromTap, linesBack, collect } from "./rations.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const NOW = new Date(2026, 11, 7, 12, 0).getTime(); // a Monday, noon local
@@ -97,6 +97,28 @@ test("claude: replies since midnight, newest first, stopping at the first older 
   assert.deepEqual(r.map((x) => [x.key, x.used]), [["c:rc", 10], ["b:rb", 10]]);
 });
 
+test("antigravity: agy usage's groups; the one with least of its week left leads", () => {
+  const iso = (ms) => new Date(ms).toISOString();
+  const group = (name, week, five, weekReset = NOW + 5 * DAY_MS) => ({ name, buckets: [
+    { id: "w", window: "weekly", remaining_fraction: week, reset_time: weekReset ? iso(weekReset) : "1970-01-01T00:00:00Z" },
+    { id: "5", window: "5h", remaining_fraction: five, reset_time: iso(NOW + 4 * HOUR_MS) }] });
+  const text = (groups) => JSON.stringify({ status: "SUCCESS", command: { name: "usage", data: { groups } } });
+  const r = agyUsage(text([group("Gemini Models", 0.3447, 1), group("Claude and GPT models", 0.9, 0.5)]), NOW);
+  assert.equal(r.group, "Gemini Models");
+  assert.equal(r.week.pct, 65.5);
+  assert.equal(r.week.resets, NOW + 5 * DAY_MS);
+  assert.equal(r.five.pct, 0);
+  assert.equal(r.groups.length, 2);
+  assert.equal(r.tokensToday, null);
+  // a group not used this week says 1970: no reading from it
+  const unused = agyUsage(text([group("Gemini Models", 1, 1, null), group("Claude and GPT models", 0.8, 1)]), NOW);
+  assert.equal(unused.group, "Claude and GPT models");
+  assert.equal(unused.groups[0].week, null);
+  assert.equal(agyUsage(text([group("Gemini Models", 1, 1, null)]), NOW).week, null);
+  assert.equal(agyUsage("not json", NOW), null);
+  assert.equal(agyUsage(JSON.stringify({ status: "ERROR" }), NOW), null);
+});
+
 test("power tools' cache: the peak when it keeps each session, else the highest", () => {
   const resets = new Date(NOW + DAY_MS).toISOString();
   const seen = fromPowertools(JSON.stringify({ sevenDay: 45, sevenDayResets: resets, week: { resets, peak: 56, seen: { a: [56, 1] } } }), NOW);
@@ -158,6 +180,8 @@ test("collect: a home with both agents", () => {
     assert.equal(out.claude.week.pct, 33);
     assert.equal(out.claude.tokensToday, 30); // m1 once, m2 once
     assert.equal(collect(mkdtempSync(join(tmpdir(), "ant-empty-")), NOW).claude, null);
+    assert.equal(out.agy, undefined); // only asked with { agy: true }
+    assert.equal(collect(home, NOW, { agy: true }).agy, null); // no ~/.gemini here: never used
   } finally {
     for (const [k, v] of Object.entries(saved)) if (v !== undefined) process.env[k] = v;
   }

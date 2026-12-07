@@ -31,8 +31,8 @@ Top to bottom:
       - A red flag badge with the blocked count.
     - Inside each card, one row per tab, radius 8. The selected tab is `selected`. Each row has a dotted trail icon tinted by the tab's status, the tab name, and "N panes" when the tab is split.
     - Under each tab, one chip per agent, 24px tall: a 20px round portrait on sage mist (`#DCE3D1`), the ant's name, and a status dot. Blocked chips get a red outline and focused chips an `accent` one.
-    - **Rations** card above the buttons, kept small so the clearings keep their room: radius 10, `surface` with a `border` outline, one 18px line per agent used on this machine (Claude, Codex):
-      - a 16px portrait in that agent's gear and its name (11px, 600)
+    - **Rations** card above the buttons, kept small so the clearings keep their room: radius 10, `surface` with a `border` outline, one 18px line per agent used on this machine (Claude, Codex, Antigravity):
+      - a 16px portrait in that agent's gear and its name (11px, 600; 42px wide, 64 when Antigravity is there)
       - a 5px bar of what its weekly limit has left, moss (honey when 30% or less is left, `blocked` when it runs short), and the share left in mono ("54%")
       - with no weekly reading: "no weekly reading" and the tokens used today ("105M today") instead of the bar
       - when the week runs short, a red line under it: "runs short ~tomorrow 20:30 · resets Wed 18:14"
@@ -162,7 +162,8 @@ Top to bottom:
 - **Programs and files**: the banner runs `node mods/ant-camp/rations.mjs` (from `appHome()`) with `exec`. It reads, and only reads, outside its own folder:
   - Codex's session files (`~/.codex/sessions`, or `$CODEX_HOME`): each `token_count` event's `rate_limits` (the window of 10080 minutes is the week, 300 the 5 hours) and `last_token_usage`. Lines are read from the end of each file, back to midnight or to the newest weekly reading, at most 8 days.
   - Claude Code's transcripts changed today (`~/.claude/projects`, or `$CLAUDE_CONFIG_DIR`) for today's tokens, and the limits a statusline kept: `~/.claude/ant-camp/rations.json` from the tap, or Herdr Power Tools' `~/.claude/statusline/.usage-cache.json`.
-  The optional tap writes `~/.claude/ant-camp/rations.json` and only if you put it in your statusline. Nothing reaches the network.
+  - Antigravity, when `~/.gemini/antigravity-cli` or `~/.gemini/antigravity` exists: it runs `agy usage --json` (only with `--agy`, which the banner passes at most every 10 minutes and keeps the last answer in between). `agy` asks Google for the quota; the camp itself asks no server.
+  The optional tap writes `~/.claude/ant-camp/rations.json` and only if you put it in your statusline.
 
 ## Watch out
 
@@ -179,6 +180,8 @@ Top to bottom:
 - **Space limit**: the scene fits about 6–8 spaces before clearings crowd. A big squad (6 or more) crowds its clearing. The left zone starts at 390px to leave room for the journal. Very long space names are cut at 18 characters on signposts.
 - **Notifications**: Herdr's toasts appear bottom right, over the forest's right edge.
 - **Claude's weekly limit is only in its statusline's input** (`rate_limits.seven_day` `{used_percentage, resets_at}` in epoch seconds, for Pro, Max and Ultra, after a session's first reply). Without the tap or Power Tools' cache there is no Claude reading: say "no weekly reading", never guess one. Every session redraws its statusline with its own last reading, so an idle session can write an older, lower one: within one window (resets within 3 hours) a reading only rises, and a newer window replaces it. A reset of the limit in the middle of a window isn't seen until the window ends.
+- **Antigravity's quota comes in model groups** (`command.data.groups[].buckets[]`: `window` "weekly" or "5h", `remaining_fraction` 0–1, `reset_time` ISO). A group not used this week says `1970-01-01T00:00:00Z`: no reading from it. Lead with the used group with the least of its week left and name it in the hover. `agy usage` takes about 4 seconds and goes to Google, so don't run it on every reading. Its label is wider than the others: the name column grows to 64px when it is there. It keeps no token counts the camp can read (its conversations are SQLite with protobuf blobs), so its row has no "today".
+- **Bins** start 26px left of the larder point and grow to the right, so a third bin doesn't reach the tent's guy rope.
 - **Codex readings to leave out**: a sub-agent's thread starts with a copy of its parent's history, stamped at its own start, so events within 50ms of another in the same file are copies; and a model's own limits (`limit_name`, or a `limit_id` other than `codex`, such as `premium` with empty windows) are not the account's.
 - **Tokens** count every kind alike (input, output, cache writes and reads), so a day of Claude Code is often tens of millions. A reply streams over several transcript lines with the same message id; count it once.
 - **Reduced motion**: the camp can't read the system's reduced-motion setting. The Motion option is the switch: Calm or Still.

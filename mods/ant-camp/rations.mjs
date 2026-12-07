@@ -2,7 +2,7 @@
 // every few minutes and shows what it prints. It only reads local files and asks the network
 // nothing.
 //
-//   node rations.mjs [--home <dir>] [--now <ms>]
+//   node rations.mjs [--agy] [--home <dir>] [--now <ms>]
 //
 // Prints { v: 1, at, claude, codex }, each agent null when it was never used on this machine, else
 //   { week, five, tokensToday }   week / five: { pct, resets, at } or null (ms everywhere)
@@ -17,11 +17,16 @@
 //           to keep it: Ant Camp's own tap (rations-tap.mjs, writes ~/.claude/ant-camp/rations.json)
 //           or Herdr Power Tools' statusline cache (~/.claude/statusline/.usage-cache.json).
 //           Without either there is no Claude reading, only today's tokens from its transcripts.
+//   Antigravity  its own `agy usage --json` (only with --agy: it takes a few seconds and agy asks
+//           Google for the quota, so the banner asks for it at most every 10 minutes). Models come
+//           in groups (Gemini; Claude and GPT), each with a weekly and a 5-hour limit; the camp shows
+//           the group with the least of its week left. A group not used this week has no reset time.
 // Tokens today: every reply since local midnight, all kinds alike (input, output, cache).
 import { readdirSync, statSync, openSync, readSync, fstatSync, closeSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { homedir } from "node:os";
 import { pathToFileURL } from "node:url";
+import { spawnSync } from "node:child_process";
 import { merge, DAY_MS } from "./ration-math.js";
 
 const BURST_MS = 50;
@@ -204,13 +209,46 @@ export function readClaude(home, now) {
   return out;
 }
 
-export function collect(home = homedir(), now = Date.now()) {
+// ------------------------------------------------------------------------------- Antigravity
+
+/** What `agy usage --json` printed, as the camp's readings: the tightest used group leads. */
+export function agyUsage(text, now) {
+  let j;
+  try { j = JSON.parse(text); } catch { return null; }
+  const groups = j?.command?.data?.groups;
+  if (!Array.isArray(groups)) return null;
+  const list = groups.map((g) => {
+    const out = { name: String(g?.name ?? "models"), week: null, five: null };
+    for (const b of Array.isArray(g?.buckets) ? g.buckets : []) {
+      const resets = Date.parse(b?.reset_time);
+      // a window not started (not used this week) says 1970
+      if (typeof b?.remaining_fraction !== "number" || !Number.isFinite(resets) || resets < 86_400_000) continue;
+      const r = { pct: Math.round((1 - b.remaining_fraction) * 1000) / 10, resets, at: now };
+      if (b.window === "weekly") out.week = r;
+      else if (b.window === "5h") out.five = r;
+    }
+    return out;
+  });
+  const used = list.filter((g) => g.week).sort((a, b) => b.week.pct - a.week.pct);
+  const lead = used[0] ?? null;
+  return { week: lead?.week ?? null, five: lead?.five ?? null, group: lead?.name ?? null, groups: list, tokensToday: null };
+}
+
+export function readAgy(home, now) {
+  if (!existsSync(join(home, ".gemini", "antigravity-cli")) && !existsSync(join(home, ".gemini", "antigravity"))) return null;
+  const r = spawnSync("agy", ["usage", "--json"], { encoding: "utf8", timeout: 20_000, windowsHide: true });
+  if (r.error || r.status !== 0) return { error: r.error?.code === "ENOENT" ? "agy is not on PATH" : (r.stderr || String(r.error?.message ?? "agy usage failed")).trim().slice(0, 120) };
+  return agyUsage(r.stdout, now) ?? { error: "agy usage printed no groups" };
+}
+
+/** Every agent's reading; Antigravity only when asked (`agy`), else left out (undefined). */
+export function collect(home = homedir(), now = Date.now(), { agy = false } = {}) {
   const safe = (f) => { try { return f(home, now); } catch (e) { return { error: String(e?.message ?? e) }; } };
-  return { v: 1, at: now, claude: safe(readClaude), codex: safe(readCodex) };
+  return { v: 1, at: now, claude: safe(readClaude), codex: safe(readCodex), agy: agy ? safe(readAgy) : undefined };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const arg = (name) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : undefined; };
   const now = Number(arg("--now")) || Date.now();
-  process.stdout.write(JSON.stringify(collect(arg("--home") ?? homedir(), now)) + "\n");
+  process.stdout.write(JSON.stringify(collect(arg("--home") ?? homedir(), now, { agy: process.argv.includes("--agy") })) + "\n");
 }

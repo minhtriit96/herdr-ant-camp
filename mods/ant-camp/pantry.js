@@ -10,22 +10,27 @@ import { txt, mono } from "./ui.js";
 import { forecast, verdict, level, tokens, when } from "./ration-math.js";
 
 export const RATIONS_KEY = "antcamp.rations";
-const AGENTS = [["claude", "Claude"], ["codex", "Codex"]];
+const AGENTS = [["claude", "Claude"], ["codex", "Codex"], ["agy", "Antigravity"]];
+const AGY_EVERY = 600_000; // `agy usage` asks Google: at most every 10 minutes
 
 /**
  * Reads the rations now and then: every 2 minutes while an ant works, else every 10. Run by the
- * banner only, so one copy reads for all.
+ * banner only, so one copy reads for all. Antigravity is asked at most every 10 minutes; in
+ * between, its last reading stays.
  */
 export function startReading(cx) {
   if (checking()) return;
-  let busy = false, last = 0;
+  let busy = false, last = 0, lastAgy = 0, agy;
   const read = () => {
     busy = true;
     cx.spawn(async () => {
       let data;
       try {
-        const r = await exec("node", [`${appHome()}/mods/ant-camp/rations.mjs`], { timeout: 20_000 });
+        const askAgy = Date.now() - lastAgy >= AGY_EVERY;
+        const args = [`${appHome()}/mods/ant-camp/rations.mjs`, ...(askAgy ? ["--agy"] : [])];
+        const r = await exec("node", args, { timeout: 45_000 });
         data = JSON.parse(r.stdout);
+        if (askAgy) { lastAgy = Date.now(); agy = data.agy; } else data.agy = agy;
       } catch (e) {
         data = { v: 1, at: Date.now(), error: String(e?.message ?? e).slice(0, 120) };
       }
@@ -56,12 +61,18 @@ const tone = (t, r) => r.lvl === 2 ? t.blocked : r.lvl === 1 ? C.honey : C.moss;
 function tip(r, now) {
   const parts = [];
   if (r.error) return `${r.label}: couldn't read (${r.error})`;
-  if (r.f && r.f.kind !== "stale") parts.push(`${r.label}: ${Math.round(r.f.pct)}% of the week used, ${Math.round(r.f.left)}% left`);
+  const who = r.group ? `${r.label} (${r.group})` : r.label;
+  if (r.f && r.f.kind !== "stale") parts.push(`${who}: ${Math.round(r.f.pct)}% of the week used, ${Math.round(r.f.left)}% left`);
   else if (r.f) parts.push(`${r.label}: the week reset ${when(r.f.resets, now)}; no reading since`);
   else if (r.key === "claude") parts.push("Claude: no weekly reading. Claude Code hands its limits only to its statusline: add Ant Camp's tap (README, \"Claude's rations\")");
+  else if (r.key === "agy") parts.push("Antigravity: no model group used this week");
   else parts.push(`${r.label}: no weekly reading yet`);
   if (r.five && r.five.resets > now) parts.push(`5-hour window ${Math.round(r.five.pct)}%, resets ${when(r.five.resets, now)}`);
-  parts.push(`${tokens(r.tokensToday)} tokens today`);
+  for (const g of r.groups ?? []) {
+    if (g.name === r.group) continue;
+    parts.push(g.week ? `${g.name}: ${Math.round(100 - g.week.pct)}% of the week left` : `${g.name}: not used this week`);
+  }
+  if (r.tokensToday != null) parts.push(`${tokens(r.tokensToday)} tokens today`);
   if (r.week?.at) parts.push(`read ${when(r.week.at, now)}`);
   return parts.join("\n");
 }
@@ -80,6 +91,7 @@ export function rationsCard(t, data, now) {
   }
   const list = rations(data, now);
   if (!list.length) return null;
+  const nameW = list.some((r) => r.key === "agy") ? 64 : 42;
   const row = (r) => {
     const bar = r.f && r.f.kind !== "stale";
     const left = bar ? Math.round(r.f.left) : null;
@@ -87,14 +99,14 @@ export function rationsCard(t, data, now) {
     return v_flex().id(`ration-${r.key}`).gap(2).tooltip(`Rations this week\n${tip(r, now)}${r.f ? `\n${verdict(r.f, now)}` : ""}`)
       .child(h_flex().gap(6).items_center().h(18)
         .child(portrait({ program: { key: r.key } }, { size: 16 }))
-        .child(txt(r.label, 11, t.foreground, 600).w(42).flex_none())
+        .child(txt(r.label, 11, t.foreground, 600).w(nameW).flex_none())
         .when(bar, (el) => el
           .child(div().flex_1().h(5).rounded(3).bg(t.border).overflow_hidden()
             .child(div().h_full().w(`${Math.max(2, Math.min(100, left))}%`).rounded(3).bg(tone(t, r))))
           .child(mono(`${left}%`, 10, r.lvl ? tone(t, r) : t.muted, 600).w(30).flex_none().text_right()))
         .when(!bar, (el) => el
           .child(txt(quiet, 10, t.dim, 500).flex_1().min_w(0).truncate())
-          .child(mono(`${tokens(r.tokensToday)} today`, 9, t.dim).flex_none())))
+          .when(r.tokensToday != null, (e) => e.child(mono(`${tokens(r.tokensToday)} today`, 9, t.dim).flex_none()))))
       .when(r.lvl === 2, (el) => el.child(txt(verdict(r.f, now), 10, t.blocked, 600).pl(22).truncate()));
   };
   return frame().children(list.map(row));
@@ -105,7 +117,8 @@ export function larder(w, data, now) {
   const list = rations(data, now).filter((r) => r.f);
   if (!list.length) return [];
   const BW = 22, BH = 26, GAP = 8;
-  const x0 = w.larder.x - (list.length * BW + (list.length - 1) * GAP) / 2;
+  // the row starts clear of the tent's guy rope and grows to the right
+  const x0 = w.larder.x - 26;
   const top = w.larder.y - BH;
   const els = [div().absolute().left(x0 - 6).top(w.larder.y - 4).w(list.length * (BW + GAP) + 4).h(9).rounded(9).bg("#00000014")];
   list.forEach((r, i) => {
