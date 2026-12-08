@@ -90,8 +90,8 @@ Top to bottom:
   - Troops work, rest and wait beside their captain: in its clearing, in the ring round the fire, or by the pile.
   - When the captain moves, troops follow along the same trails in single file, each setting off 320ms after the one before.
   - Each troop shows its own status: a flag when blocked, crumbs when working, a held-up leaf and a sparkle when it has finished.
-  - A finished troop holds its leaf until the squad is home, then puts it on the pile.
-  - A troop that leaves while holding a leaf hands it to the captain ("handed its leaf to"). The captain carries it as a bundle and puts it down with its own: "brought 2 leaves home".
+  - A finished troop holds its leaf until the squad is home, then puts it on the pile. A troop that goes back to work and finishes again keeps the new leaf in a bundle on its back.
+  - A troop that leaves while holding a leaf hands it to the captain ("handed its leaf to", or "handed 2 leaves to" with a bundle). The captain carries it as a bundle and puts it down with its own: "brought 2 leaves home".
   - A new recruit steps out of its captain and walks to its place.
 - **Gaining and losing ants**: a new agent appears in its spot without walking. An agent that goes away simply leaves, and a troop goes "back to the nest".
 - **Names**: unique across the colony, picked from 24 names by address. A newcomer never takes a name already in the camp. A pane's own name wins.

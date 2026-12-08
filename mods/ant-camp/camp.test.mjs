@@ -63,3 +63,32 @@ test("an ant walking when the forest gets taller still reaches its spot", (t) =>
   assert.deepEqual([Math.round(m.x), Math.round(m.y)], [Math.round(m.spot.x), Math.round(m.spot.y)]);
   assert.equal(f.pile, 1, "and the leaf it carried still lands");
 });
+
+// a captain (t1) and its troop (t2), a sub-agent it started
+const troop = (status) => [{ address: "t2", parent: "t1", state: "live", status, created_ms: 1 }];
+
+for (const motion of ["full", "still"]) {
+  test(`a troop that finishes twice before the squad is home brings both leaves (${motion})`, (t) => {
+    const { f, frame } = camp(t, motion);
+    frame(0, { agents: [agent("t1", "working")], terminals: troop("working") });
+    frame(1000, { terminals: troop("done") }); // holds up its leaf
+    frame(2000, { terminals: troop("working") });
+    frame(3000, { terminals: troop("done") });
+    assert.equal(f.pile, 0);
+    frame(4000, { agents: [agent("t1", "done")] }); // the squad comes home
+    frame(60_000); // every walk over
+    assert.equal(f.pile, 3, "the captain's leaf and both of the troop's");
+  });
+}
+
+test("a troop that leaves with two leaves hands both to its captain", (t) => {
+  const { f, frame } = camp(t, "still");
+  frame(0, { agents: [agent("t1", "working")], terminals: troop("working") });
+  frame(1000, { terminals: troop("done") });
+  frame(2000, { terminals: troop("working") });
+  frame(3000, { terminals: troop("done") });
+  frame(4000, { terminals: [] }); // the helper finishes and goes
+  assert.equal(f.mob.get("t1").bundle, 2);
+  frame(5000, { agents: [agent("t1", "done")] });
+  assert.equal(f.pile, 3);
+});
