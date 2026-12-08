@@ -22,10 +22,10 @@
 //           in groups (Gemini; Claude and GPT), each with a weekly and a 5-hour limit; the camp shows
 //           the group with the least of its week left. A group not used this week has no reset time.
 // Tokens today: every reply since local midnight, all kinds alike (input, output, cache).
-import { readdirSync, statSync, openSync, readSync, fstatSync, closeSync, readFileSync, existsSync } from "node:fs";
+import { readdirSync, statSync, openSync, readSync, fstatSync, closeSync, readFileSync, existsSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { homedir } from "node:os";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { merge, DAY_MS } from "./ration-math.js";
 
@@ -247,7 +247,10 @@ export function collect(home = homedir(), now = Date.now(), { agy = false } = {}
   return { v: 1, at: now, claude: safe(readClaude), codex: safe(readCodex), agy: agy ? safe(readAgy) : undefined };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+// run as a program, not imported (the tests): compared as real paths, since Node names this
+// module by its real path even when it was started through a link to the folder
+const real = (p) => { try { return realpathSync(p); } catch { return null; } };
+if (process.argv[1] && real(process.argv[1]) === real(fileURLToPath(import.meta.url))) {
   const arg = (name) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : undefined; };
   const now = Number(arg("--now")) || Date.now();
   process.stdout.write(JSON.stringify(collect(arg("--home") ?? homedir(), now, { agy: process.argv.includes("--agy") })) + "\n");

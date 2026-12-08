@@ -1,7 +1,7 @@
 // node --test mods/ant-camp/rations.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, utimesSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, utimesSync, symlinkSync, unlinkSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
@@ -197,4 +197,15 @@ test("collect: a home with both agents", () => {
   } finally {
     for (const [k, v] of Object.entries(saved)) if (v !== undefined) process.env[k] = v;
   }
+});
+
+test("rations.mjs prints its reading when run through a link to its folder", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "ant-link-"));
+  const link = join(dir, "ant-camp");
+  symlinkSync(HERE, link, "junction"); // a junction on Windows (no admin needed), a symlink elsewhere
+  t.after(() => unlinkSync(link)); // the link only: no link to this folder is left in tmp
+  const home = mkdtempSync(join(tmpdir(), "ant-empty-"));
+  const r = spawnSync(process.execPath, [join(link, "rations.mjs"), "--home", home], { encoding: "utf8" });
+  assert.equal(r.status, 0);
+  assert.equal(JSON.parse(r.stdout).v, 1);
 });
