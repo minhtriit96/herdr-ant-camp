@@ -94,7 +94,7 @@ Top to bottom:
   - A troop that leaves while holding a leaf hands it to the captain ("handed its leaf to", or "handed 2 leaves to" with a bundle). The captain carries it as a bundle and puts it down with its own: "brought 2 leaves home".
   - A new recruit steps out of its captain and walks to its place.
 - **Gaining and losing ants**: a new agent appears in its spot without walking. An agent that goes away simply leaves, and a troop goes "back to the nest".
-- **Names**: unique across the colony, picked from 24 names by address. A newcomer never takes a name already in the camp. A pane's own name wins.
+- **Names**: unique across the colony, picked from 24 names by address. A newcomer never takes a name already in the camp, and an ant keeps its name while it stays, even when others leave. A pane's own name wins.
 - **The campfire glow** widens and warms with each ant resting there, up to 5.
 - **Journal entries**: "joined <captain>'s squad", "finished its part for", "handed its leaf to", "set off foraging", "needs you", "brought a leaf home from \<space\>", "is resting by the fire", "joined the camp" and "left the camp".
 - **Clicks**:

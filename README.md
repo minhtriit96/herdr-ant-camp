@@ -107,7 +107,7 @@ Run each one in its own tab. The gear depends on the app name you give:
 - `themes/Ant-Camp.json`, `themes/Ant-Camp-Night.json`: oat-milk day and forest-ink night.
 - `mods/ant-camp/`: the one mod behind every block. `props.role` picks banner, clearings, rail, pane or forest.
 - `mods/ant-camp/rations.mjs`, `rations-tap.mjs`, `ration-math.js`: the rations' reader, the Claude statusline tap and the forecast. Test them with `node --test mods/ant-camp/rations.test.mjs`.
-- `mods/ant-camp/camp.test.mjs`: the forest's walks under Node, with a stub in place of Herdr's modules. Run it with `node --test mods/ant-camp/camp.test.mjs`.
+- `mods/ant-camp/camp.test.mjs`: the forest's walks and the ants' names under Node, with a stub in place of Herdr's modules. Run it with `node --test mods/ant-camp/camp.test.mjs`.
 - `tools/gen-art.mjs`: writes every SVG in `mods/ant-camp/art`. Run it with `node tools/gen-art.mjs`.
 - `RECIPE.md`: the brief to rebuild it from scratch.
 - `preview.png`: the 1280x800 gallery cover. `node tools/make-cover.mjs` draws it from `tools/cover.html` and `screenshot.png` with a headless Edge or Chrome.

@@ -24,6 +24,7 @@ register("data:text/javascript," + encodeURIComponent(`
   }
 `));
 const { default: Forest } = await import("./forest.js");
+const { colony, antName } = await import("./kit.js");
 
 const store = new Map();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)) } });
@@ -91,4 +92,19 @@ test("a troop that leaves with two leaves hands both to its captain", (t) => {
   assert.equal(f.mob.get("t1").bundle, 2);
   frame(5000, { agents: [agent("t1", "done")] });
   assert.equal(f.pile, 3);
+});
+
+test("an ant keeps its name when another leaves", () => {
+  /** The colony made of these agents: address -> name. */
+  const names = (list) => {
+    colony(list.map((a) => agent(a, "working")), [], null);
+    return Object.fromEntries(list.map((a) => [a, antName({ address: a })]));
+  };
+  assert.equal(names(["t5"]).t5, names(["t10"]).t10, "t5 and t10 pick the same name first");
+  const before = names(["t5", "t10", "t999"]); // so t10 takes the next free one
+  assert.notEqual(before.t10, before.t5);
+  assert.deepEqual(names(["t10", "t999"]), { t10: before.t10, t999: before.t999 }, "t5 leaves: the others keep theirs");
+  const back = names(["t5", "t10", "t999", "t1000"]);
+  assert.equal(back.t10, before.t10);
+  assert.equal(new Set(Object.values(back)).size, 4, "newcomers take free names only");
 });
