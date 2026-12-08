@@ -66,7 +66,7 @@ The Rations card and the grain bins show each agent's weekly limit as food in st
 
 ### Claude's rations
 
-Put Ant Camp's tap in front of your statusline in `~/.claude/settings.json`. It saves the limits to `~/.claude/ant-camp/rations.json`, then hands the statusline on unchanged:
+Put Ant Camp's tap in front of your statusline in `~/.claude/settings.json`. It saves the limits to `ant-camp/rations.json` in Claude Code's config folder (`~/.claude`, or `$CLAUDE_CONFIG_DIR`), then hands the statusline on unchanged:
 
 ```json
 "statusLine": {
@@ -76,6 +76,8 @@ Put Ant Camp's tap in front of your statusline in `~/.claude/settings.json`. It 
 ```
 
 On Windows, write the full path (`C:/Users/<you>/.config/herdr-app/mods/ant-camp/rations-tap.mjs`), since `~` isn't expanded there. With no statusline of your own, leave out `-- …`. If you use [Herdr Power Tools](https://github.com/stefanoginella/herdr-powertools)' statusline, Ant Camp reads its cache too, so you don't need the tap. A Claude reading appears after the next reply in any session.
+
+More than one Claude account? Ant Camp reads every Claude Code config folder: `~/.claude`, any other `~/.claude*` folder (such as `~/.claude-work`) and `$CLAUDE_CONFIG_DIR`. So a second account kept apart with `CLAUDE_CONFIG_DIR` is found even though Herdr App doesn't see that variable. Each folder is its own account: today's tokens add up, and the row shows the account that replied last, with the others in the hover. Put the tap in the `settings.json` of each folder you want to see. A folder outside your home that isn't named `.claude*` is found only when Herdr App itself has `CLAUDE_CONFIG_DIR`.
 
 ## Try it without a real agent
 

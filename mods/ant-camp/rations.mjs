@@ -17,13 +17,15 @@
 //           to keep it: Ant Camp's own tap (rations-tap.mjs, writes ~/.claude/ant-camp/rations.json)
 //           or Herdr Power Tools' statusline cache (~/.claude/statusline/.usage-cache.json).
 //           Without either there is no Claude reading, only today's tokens from its transcripts.
+//           Each config folder ($CLAUDE_CONFIG_DIR, ~/.claude, any other ~/.claude*) is its own
+//           account: tokens add up, and the limits shown are those of the one read last.
 //   Antigravity  its own `agy usage --json` (only with --agy: it takes a few seconds and agy asks
 //           Google for the quota, so the banner asks for it at most every 10 minutes). Models come
 //           in groups (Gemini; Claude and GPT), each with a weekly and a 5-hour limit; the camp shows
 //           the group with the least of its week left. A group not used this week has no reset time.
 // Tokens today: every reply since local midnight, all kinds alike (input, output, cache).
 import { readdirSync, statSync, openSync, readSync, fstatSync, closeSync, readFileSync, existsSync, realpathSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
@@ -164,6 +166,24 @@ export function fromPowertools(text, at) {
   return { week, five };
 }
 
+/**
+ * Claude Code's config folders on this machine, each with its own login and limits:
+ * $CLAUDE_CONFIG_DIR, ~/.claude and any other ~/.claude* folder. A second account is often kept
+ * apart with CLAUDE_CONFIG_DIR set only where Claude Code runs, so Herdr App (which runs this)
+ * doesn't see it: its folder is found by name. Only folders Claude Code has used count.
+ */
+export function claudeDirs(home) {
+  const dirs = [process.env.CLAUDE_CONFIG_DIR, join(home, ".claude")];
+  try { for (const name of readdirSync(home)) if (name.startsWith(".claude")) dirs.push(join(home, name)); } catch {}
+  const key = (d) => (process.platform === "win32" ? resolve(d).toLowerCase() : resolve(d));
+  const seen = new Set();
+  return dirs.filter((d) => {
+    if (!d || seen.has(key(d)) || !existsSync(join(d, "projects"))) return false;
+    seen.add(key(d));
+    return true;
+  });
+}
+
 /** One transcript's replies since `since`, newest first: { key, ts, used }. */
 export function claudeReplies(lines, since) {
   const out = [];
@@ -182,11 +202,9 @@ export function claudeReplies(lines, since) {
   return out;
 }
 
-export function readClaude(home, now) {
-  const base = process.env.CLAUDE_CONFIG_DIR || join(home, ".claude");
-  const dir = join(base, "projects");
-  if (!existsSync(dir)) return null;
-  const out = { week: null, five: null, tokensToday: 0 };
+/** One config folder: the limits a statusline kept there, and its tokens since `today`. */
+function readClaudeDir(base, today, seen) {
+  const out = { name: basename(base), week: null, five: null, tokensToday: 0 };
   const read = (p) => { try { return { text: readFileSync(p, "utf8"), at: statSync(p).mtimeMs }; } catch { return null; } };
   const tap = read(join(base, "ant-camp", "rations.json"));
   const pt = read(join(base, "statusline", ".usage-cache.json"));
@@ -195,10 +213,7 @@ export function readClaude(home, now) {
     out.week = merge(out.week, r.week);
     out.five = merge(out.five, r.five);
   }
-  // a reply appears on several lines as it streams, and again in a resumed session's file
-  const today = localMidnight(now);
-  const seen = new Set();
-  for (const { file, mtime } of jsonlFiles(dir)) {
+  for (const { file, mtime } of jsonlFiles(join(base, "projects"))) {
     if (mtime < today) break;
     for (const r of claudeReplies(linesBack(file), today)) {
       if (seen.has(r.key)) continue;
@@ -206,6 +221,23 @@ export function readClaude(home, now) {
       out.tokensToday += r.used;
     }
   }
+  return out;
+}
+
+/**
+ * Claude's reading: today's tokens from every config folder, and the limits of the one read last
+ * (the account in use). With more than one folder, `group` names that one and `groups` all of them.
+ */
+export function readClaude(home, now) {
+  const dirs = claudeDirs(home);
+  if (!dirs.length) return null;
+  // a reply appears on several lines as it streams, and again in a resumed session's file
+  const today = localMidnight(now), seen = new Set();
+  const list = dirs.map((d) => readClaudeDir(d, today, seen));
+  const read = (g) => Math.max(g.week?.at ?? 0, g.five?.at ?? 0);
+  const lead = [...list].sort((a, b) => Number(Boolean(b.week)) - Number(Boolean(a.week)) || read(b) - read(a))[0];
+  const out = { week: lead.week, five: lead.five, tokensToday: list.reduce((n, g) => n + g.tokensToday, 0) };
+  if (list.length > 1) Object.assign(out, { group: read(lead) ? lead.name : null, groups: list.map(({ name, week, five }) => ({ name, week, five })) });
   return out;
 }
 

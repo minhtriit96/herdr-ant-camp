@@ -199,6 +199,48 @@ test("collect: a home with both agents", () => {
   }
 });
 
+test("claude: every config folder is read; the account read last leads", () => {
+  const home = mkdtempSync(join(tmpdir(), "ant-home-"));
+  const folder = (base, { week, at, id }) => {
+    mkdirSync(join(base, "projects", "p"), { recursive: true });
+    const reply = JSON.stringify({ type: "assistant", timestamp: new Date(NOW - 60_000).toISOString(), requestId: "r", message: { id, usage: { input_tokens: 10, output_tokens: 5 } } });
+    writeFileSync(join(base, "projects", "p", "s.jsonl"), reply + "\n");
+    utimesSync(join(base, "projects", "p", "s.jsonl"), new Date(NOW), new Date(NOW));
+    if (week == null) return;
+    mkdirSync(join(base, "ant-camp"));
+    writeFileSync(join(base, "ant-camp", "rations.json"), JSON.stringify({ week: { pct: week, resets: NOW + DAY_MS, at } }));
+  };
+  // a personal account in ~/.claude, a work one kept apart with CLAUDE_CONFIG_DIR, which Herdr
+  // App doesn't see, and a third folder elsewhere that only the variable names
+  folder(join(home, ".claude"), { week: 70, at: NOW - HOUR_MS, id: "m1" });
+  folder(join(home, ".claude-work"), { week: 40, at: NOW - 60_000, id: "m2" });
+  const elsewhere = mkdtempSync(join(tmpdir(), "ant-claude-"));
+  folder(elsewhere, { id: "m3" });
+  mkdirSync(join(home, ".claude-empty")); // never used: no projects
+  const saved = process.env.CLAUDE_CONFIG_DIR;
+  try {
+    delete process.env.CLAUDE_CONFIG_DIR;
+    const c = collect(home, NOW).claude;
+    assert.equal(c.week.pct, 40);
+    assert.equal(c.group, ".claude-work");
+    assert.deepEqual(c.groups.map((g) => [g.name, g.week?.pct ?? null]), [[".claude", 70], [".claude-work", 40]]);
+    assert.equal(c.tokensToday, 30);
+    process.env.CLAUDE_CONFIG_DIR = elsewhere;
+    assert.equal(collect(home, NOW).claude.groups.length, 3);
+    assert.equal(collect(home, NOW).claude.tokensToday, 45);
+    process.env.CLAUDE_CONFIG_DIR = join(home, ".claude-work"); // named twice, read once
+    assert.equal(collect(home, NOW).claude.groups.length, 2);
+    const bare = mkdtempSync(join(tmpdir(), "ant-home-")); // no statusline keeps limits anywhere
+    folder(join(bare, ".claude"), { id: "a" });
+    folder(join(bare, ".claude-work"), { id: "b" });
+    delete process.env.CLAUDE_CONFIG_DIR;
+    assert.equal(collect(bare, NOW).claude.group, null, "no account leads: the hover lists them all");
+    assert.equal(collect(bare, NOW).claude.week, null);
+  } finally {
+    if (saved === undefined) delete process.env.CLAUDE_CONFIG_DIR; else process.env.CLAUDE_CONFIG_DIR = saved;
+  }
+});
+
 test("rations.mjs prints its reading when run through a link to its folder", (t) => {
   const dir = mkdtempSync(join(tmpdir(), "ant-link-"));
   const link = join(dir, "ant-camp");
