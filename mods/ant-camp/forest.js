@@ -248,7 +248,8 @@ export default class Forest {
         const goPile = m.holding && home(s);
         if (still) {
           if (goPile) this.deposit(m, true);
-          if (moved || goPile || dist(s, m.spot) > 1) { m.x = s.x; m.y = s.y; m.path = null; }
+          // measured from where it stands, not its old spot: a resize cuts walks short
+          if (moved || goPile || dist(s, m) > 1) { m.x = s.x; m.y = s.y; m.path = null; }
         } else if (goPile && (moved || finished)) {
           this.walk(m, this.route(from, s, w, s.kind !== "pile"), t, { carry: true, own: true, delay: moved ? FILE_GAP * (k + 1) : 0 });
         } else if (moved) {
@@ -264,7 +265,7 @@ export default class Forest {
       const bringing = finished || (m.bundle > 0 && home(s) && moved);
       if (still) {
         if (bringing) this.deposit(m, finished);
-        if (moved || bringing || dist(s, m.spot) > 1) { m.x = s.x; m.y = s.y; m.path = null; }
+        if (moved || bringing || dist(s, m) > 1) { m.x = s.x; m.y = s.y; m.path = null; }
       } else if (moved || bringing) {
         const viaPile = bringing && s.kind !== "pile";
         this.walk(m, this.route(from, s, w, viaPile), t, { carry: bringing, own: finished });

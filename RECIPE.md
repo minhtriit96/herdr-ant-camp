@@ -146,6 +146,7 @@ Top to bottom:
   - `colony()` in `kit.js` builds the units: `agents()` plus the troops from `terminals()`. It climbs `parent` to the agent, keeps only `state: "live"` terminals with a `status`, and maps `error` to blocked. Banner, sidebar, pane header and forest all use it.
   - Shared: `kit.js` (palette, fonts, names, gear, status words, motion, portraits) and `ui.js`.
   - Rations: `pantry.js` (the reading loop the banner starts, the sidebar card and the forest bins), `ration-math.js` (forecast, verdict words, the only-rises merge; pure), `rations.mjs` (the reader Node runs) and `rations-tap.mjs` (the optional Claude statusline tap). `rations.test.mjs` tests the three under `node --test`. A `package.json` with `"type": "module"` lets Node load `ration-math.js` as a module.
+  - `camp.test.mjs` runs the forest under `node --test`, with a stub in place of gpui-kit, gpui-base and herdr that draws nothing and serves each test's agents, terminals and spaces.
 - **`herdr` functions**: `agents()`, `terminals()`, `spaces()`, `panes()`, `focused()`, `theme()`, `settings()`, `layoutOptions()`, `props()`, `shared` / `setShared("antcamp.pile")`, `window()`, `checking()`, `nextCommand()` (the forest listens for `reset`, declared as a `palette` entry in `mod.json`), and `localStorage` (`antcamp.pile`, `antcamp.journal`, `antcamp.wear`).
 - **Commands**: `agent.focus {terminal}`, `space.select {id}`, `tab.select {id}`, `tab.new`, `space.new`, `pane.focus`, `pane.split {pane, direction}`, `pane.zoom`, `pane.close`, `window.minimize|maximize|close`, `app.settings {section: "look"}`, `layout.toggle {id: "forest"}`.
 - **Animation**: all native (`loop` on opacity/top, `transition` on left/top). Walk frames are two leg drawings crossfading. The only timers:
@@ -189,7 +190,7 @@ Top to bottom:
 ## Done when
 
 - `herdr-app check ~/.config/herdr-app/mods/ant-camp` passes. `herdr-app do layout.switch '{"name":"Ant-Camp"}'` shows the layout, and `herdr-app status` lists no errors.
-- `node --test mods/ant-camp/rations.test.mjs` passes, and `node mods/ant-camp/rations.mjs` prints a reading for every agent used on the machine.
+- `node --test mods/ant-camp/rations.test.mjs mods/ant-camp/camp.test.mjs` passes, and `node mods/ant-camp/rations.mjs` prints a reading for every agent used on the machine.
 - With Codex used this week, the sidebar's Rations card shows its share left and the forest a Codex bin with the same N%. A Claude Code session with the tap in its statusline adds a Claude row and bin after its next reply; without it the row says "no weekly reading".
 - With `node tools/demo-ant.mjs claude working:10 done` in a tab:
   - a scarfed ant forages in that space's clearing
