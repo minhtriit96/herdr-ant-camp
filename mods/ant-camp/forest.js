@@ -244,11 +244,13 @@ export default class Forest {
       const from = m.path ? { kind: "road", x: m.x, y: m.y } : m.spot;
 
       if (role === "troop") {
-        if (finished) m.holding = true;
+        // a troop back at work still holds its last leaf: the next one goes in a bundle
+        if (finished) { if (m.holding) m.bundle = (m.bundle ?? 0) + 1; else m.holding = true; }
         const goPile = m.holding && home(s);
         if (still) {
           if (goPile) this.deposit(m, true);
-          if (moved || goPile || dist(s, m.spot) > 1) { m.x = s.x; m.y = s.y; m.path = null; }
+          // measured from where it stands, not its old spot: a resize cuts walks short
+          if (moved || goPile || dist(s, m) > 1) { m.x = s.x; m.y = s.y; m.path = null; }
         } else if (goPile && (moved || finished)) {
           this.walk(m, this.route(from, s, w, s.kind !== "pile"), t, { carry: true, own: true, delay: moved ? FILE_GAP * (k + 1) : 0 });
         } else if (moved) {
@@ -264,7 +266,7 @@ export default class Forest {
       const bringing = finished || (m.bundle > 0 && home(s) && moved);
       if (still) {
         if (bringing) this.deposit(m, finished);
-        if (moved || bringing || dist(s, m.spot) > 1) { m.x = s.x; m.y = s.y; m.path = null; }
+        if (moved || bringing || dist(s, m) > 1) { m.x = s.x; m.y = s.y; m.path = null; }
       } else if (moved || bringing) {
         const viaPile = bringing && s.kind !== "pile";
         this.walk(m, this.route(from, s, w, viaPile), t, { carry: bringing, own: finished });
@@ -280,12 +282,13 @@ export default class Forest {
       if (!this.seeded) continue;
       const cap = m.captain ? this.mob.get(m.captain) : null;
       const leafInHand = m.holding || (m.path?.carry && !m.path.dropped && m.path.own);
-      if (cap && leafInHand) {
-        // a troop leaving with its leaf hands it to the captain
-        cap.bundle = (cap.bundle ?? 0) + 1;
+      const leaves = (leafInHand ? 1 : 0) + (m.bundle ?? 0);
+      if (cap && leaves > 0) {
+        // a troop leaving with its leaves hands them to the captain
+        cap.bundle = (cap.bundle ?? 0) + leaves;
         cap.fromSpace = cap.fromSpace ?? m.fromSpace;
         cap.from = cap.from ?? m.from;
-        this.note(`${m.name} handed its leaf to ${cap.name}`, "done");
+        this.note(leaves === 1 ? `${m.name} handed its leaf to ${cap.name}` : `${m.name} handed ${leaves} leaves to ${cap.name}`, "done");
         if (home(cap.spot) && !cap.path) this.deposit(cap, false);
       } else if (cap) this.note(`${m.name} went back to the nest`, "idle");
       else this.note(`${m.name} left the camp`, "idle");

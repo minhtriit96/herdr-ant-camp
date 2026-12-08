@@ -38,14 +38,15 @@ export function antName(a) {
   return names.get(a?.address) ?? NAMES[hash(a?.address ?? a?.terminal ?? "?") % NAMES.length];
 }
 
-// Names given out so far: no two ants share one. Addresses are handed out in order, so a newcomer
-// never takes the name of an ant already in the camp.
+// Names given out so far: no two ants share one. Every copy of the mod sees this map (module code
+// is shared by copies), so an ant keeps its name while it stays in the camp, and a newcomer takes
+// the first free one from its address.
 const names = new Map();
 function nameAll(addresses) {
-  const taken = new Set();
   const live = new Set(addresses);
   for (const [addr] of names) if (!live.has(addr)) names.delete(addr);
-  const order = [...addresses].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const taken = new Set(names.values());
+  const order = [...live].filter((a) => !names.has(a)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   for (const addr of order) {
     let i = hash(addr) % NAMES.length, n = 0;
     while (taken.has(NAMES[i]) && n < NAMES.length) { i = (i + 1) % NAMES.length; n++; }

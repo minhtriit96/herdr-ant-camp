@@ -68,9 +68,12 @@ function tip(r, now) {
   else if (r.key === "agy") parts.push("Antigravity: no model group used this week");
   else parts.push(`${r.label}: no weekly reading yet`);
   if (r.five && r.five.resets > now) parts.push(`5-hour window ${Math.round(r.five.pct)}%, resets ${when(r.five.resets, now)}`);
+  // the others: Antigravity's model groups, or Claude's other accounts (config folders)
   for (const g of r.groups ?? []) {
     if (g.name === r.group) continue;
-    parts.push(g.week ? `${g.name}: ${Math.round(100 - g.week.pct)}% of the week left` : `${g.name}: not used this week`);
+    if (g.week && g.week.resets > now) parts.push(`${g.name}: ${Math.round(100 - g.week.pct)}% of the week left`);
+    else if (g.week) parts.push(`${g.name}: the week reset ${when(g.week.resets, now)}; no reading since`);
+    else parts.push(`${g.name}: ${r.key === "agy" ? "not used this week" : "no weekly reading"}`);
   }
   if (r.tokensToday != null) parts.push(`${tokens(r.tokensToday)} tokens today`);
   if (r.week?.at) parts.push(`read ${when(r.week.at, now)}`);

@@ -41,10 +41,23 @@ try {
   }
 } catch {}
 
-// hand the statusline on: everything after `--` is the command that draws it
+/** One argument, quoted again for the shell spawnSync runs: cmd.exe on Windows, sh elsewhere. */
+function quote(arg) {
+  if (process.platform === "win32") {
+    if (arg !== "" && !/[\s"&|<>^()]/.test(arg)) return arg;
+    return `"${arg.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\+)$/, "$1$1")}"`;
+  }
+  if (arg !== "" && !/[^\w@%+=:,./-]/.test(arg)) return arg;
+  return `'${arg.replace(/'/g, "'\\''")}'`;
+}
+
+// hand the statusline on: everything after `--` is the command that draws it. One argument is a
+// whole command line, as typed; several were split already by the shell that ran the tap, so each
+// is quoted again (a path with a space stays one argument).
 const i = process.argv.indexOf("--");
 const rest = i >= 0 ? process.argv.slice(i + 1) : [];
 if (rest.length) {
-  const r = spawnSync(rest.join(" "), { input, shell: true, stdio: ["pipe", "inherit", "inherit"] });
+  const line = rest.length === 1 ? rest[0] : rest.map(quote).join(" ");
+  const r = spawnSync(line, { input, shell: true, stdio: ["pipe", "inherit", "inherit"] });
   process.exitCode = r.status ?? 0;
 }

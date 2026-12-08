@@ -90,11 +90,11 @@ Top to bottom:
   - Troops work, rest and wait beside their captain: in its clearing, in the ring round the fire, or by the pile.
   - When the captain moves, troops follow along the same trails in single file, each setting off 320ms after the one before.
   - Each troop shows its own status: a flag when blocked, crumbs when working, a held-up leaf and a sparkle when it has finished.
-  - A finished troop holds its leaf until the squad is home, then puts it on the pile.
-  - A troop that leaves while holding a leaf hands it to the captain ("handed its leaf to"). The captain carries it as a bundle and puts it down with its own: "brought 2 leaves home".
+  - A finished troop holds its leaf until the squad is home, then puts it on the pile. A troop that goes back to work and finishes again keeps the new leaf in a bundle on its back.
+  - A troop that leaves while holding a leaf hands it to the captain ("handed its leaf to", or "handed 2 leaves to" with a bundle). The captain carries it as a bundle and puts it down with its own: "brought 2 leaves home".
   - A new recruit steps out of its captain and walks to its place.
 - **Gaining and losing ants**: a new agent appears in its spot without walking. An agent that goes away simply leaves, and a troop goes "back to the nest".
-- **Names**: unique across the colony, picked from 24 names by address. A newcomer never takes a name already in the camp. A pane's own name wins.
+- **Names**: unique across the colony, picked from 24 names by address. A newcomer never takes a name already in the camp, and an ant keeps its name while it stays, even when others leave. A pane's own name wins.
 - **The campfire glow** widens and warms with each ant resting there, up to 5.
 - **Journal entries**: "joined <captain>'s squad", "finished its part for", "handed its leaf to", "set off foraging", "needs you", "brought a leaf home from \<space\>", "is resting by the fire", "joined the camp" and "left the camp".
 - **Clicks**:
@@ -146,6 +146,7 @@ Top to bottom:
   - `colony()` in `kit.js` builds the units: `agents()` plus the troops from `terminals()`. It climbs `parent` to the agent, keeps only `state: "live"` terminals with a `status`, and maps `error` to blocked. Banner, sidebar, pane header and forest all use it.
   - Shared: `kit.js` (palette, fonts, names, gear, status words, motion, portraits) and `ui.js`.
   - Rations: `pantry.js` (the reading loop the banner starts, the sidebar card and the forest bins), `ration-math.js` (forecast, verdict words, the only-rises merge; pure), `rations.mjs` (the reader Node runs) and `rations-tap.mjs` (the optional Claude statusline tap). `rations.test.mjs` tests the three under `node --test`. A `package.json` with `"type": "module"` lets Node load `ration-math.js` as a module.
+  - `camp.test.mjs` runs the forest under `node --test`, with a stub in place of gpui-kit, gpui-base and herdr that draws nothing and serves each test's agents, terminals and spaces.
 - **`herdr` functions**: `agents()`, `terminals()`, `spaces()`, `panes()`, `focused()`, `theme()`, `settings()`, `layoutOptions()`, `props()`, `shared` / `setShared("antcamp.pile")`, `window()`, `checking()`, `nextCommand()` (the forest listens for `reset`, declared as a `palette` entry in `mod.json`), and `localStorage` (`antcamp.pile`, `antcamp.journal`, `antcamp.wear`).
 - **Commands**: `agent.focus {terminal}`, `space.select {id}`, `tab.select {id}`, `tab.new`, `space.new`, `pane.focus`, `pane.split {pane, direction}`, `pane.zoom`, `pane.close`, `window.minimize|maximize|close`, `app.settings {section: "look"}`, `layout.toggle {id: "forest"}`.
 - **Animation**: all native (`loop` on opacity/top, `transition` on left/top). Walk frames are two leg drawings crossfading. The only timers:
@@ -161,9 +162,9 @@ Top to bottom:
 - **Fonts**: static TTFs in `mods/ant-camp/fonts`, all OFL with licences included: Fraunces 72pt Soft (SemiBold, Bold), DM Sans (Regular, Medium, Bold) and IBM Plex Mono (Regular, Medium, SemiBold).
 - **Programs and files**: the banner runs `node mods/ant-camp/rations.mjs` (from `appHome()`) with `exec`. It reads, and only reads, outside its own folder:
   - Codex's session files (`~/.codex/sessions`, or `$CODEX_HOME`): each `token_count` event's `rate_limits` (the window of 10080 minutes is the week, 300 the 5 hours) and `last_token_usage`. Lines are read from the end of each file, back to midnight or to the newest weekly reading, at most 8 days.
-  - Claude Code's transcripts changed today (`~/.claude/projects`, or `$CLAUDE_CONFIG_DIR`) for today's tokens, and the limits a statusline kept: `~/.claude/ant-camp/rations.json` from the tap, or Herdr Power Tools' `~/.claude/statusline/.usage-cache.json`.
+  - Claude Code's config folders: `$CLAUDE_CONFIG_DIR`, `~/.claude` and any other `~/.claude*` folder with a `projects` folder. In each, the transcripts changed today (`projects`) for today's tokens, and the limits a statusline kept: `ant-camp/rations.json` from the tap, or Herdr Power Tools' `statusline/.usage-cache.json`. Each folder is its own account: tokens add up, and the row and bin show the one read last, with the others in the hover.
   - Antigravity, when `~/.gemini/antigravity-cli` or `~/.gemini/antigravity` exists: it runs `agy usage --json` (only with `--agy`, which the banner passes at most every 10 minutes and keeps the last answer in between). `agy` asks Google for the quota; the camp itself asks no server.
-  The optional tap writes `~/.claude/ant-camp/rations.json` and only if you put it in your statusline.
+  The optional tap writes `ant-camp/rations.json` in its config folder (`$CLAUDE_CONFIG_DIR` or `~/.claude`), and only if you put it in your statusline.
 
 ## Watch out
 
@@ -179,7 +180,7 @@ Top to bottom:
 - **Colours**: dark ant sprites vanish on night panels, so the sidebar, banner and headers draw ants on a sage-mist disc.
 - **Space limit**: the scene fits about 6–8 spaces before clearings crowd. A big squad (6 or more) crowds its clearing. The left zone starts at 390px to leave room for the journal. Very long space names are cut at 18 characters on signposts.
 - **Notifications**: Herdr's toasts appear bottom right, over the forest's right edge.
-- **Claude's weekly limit is only in its statusline's input** (`rate_limits.seven_day` `{used_percentage, resets_at}` in epoch seconds, for Pro, Max and Ultra, after a session's first reply). Without the tap or Power Tools' cache there is no Claude reading: say "no weekly reading", never guess one. Every session redraws its statusline with its own last reading, so an idle session can write an older, lower one: within one window (resets within 3 hours) a reading only rises, and a newer window replaces it. A reset of the limit in the middle of a window isn't seen until the window ends.
+- **Claude's weekly limit is only in its statusline's input** (`rate_limits.seven_day` `{used_percentage, resets_at}` in epoch seconds, for Pro, Max and Ultra, after a session's first reply). Without the tap or Power Tools' cache there is no Claude reading: say "no weekly reading", never guess one. Every session redraws its statusline with its own last reading, so an idle session can write an older, lower one: within one window (resets within 3 hours) a reading only rises, and a newer window replaces it. A reset of the limit in the middle of a window isn't seen until the window ends. Herdr App runs the reader without the `CLAUDE_CONFIG_DIR` a person sets for Claude Code, so the reader finds config folders by name (`~/.claude*`) as well as by that variable.
 - **Antigravity's quota comes in model groups** (`command.data.groups[].buckets[]`: `window` "weekly" or "5h", `remaining_fraction` 0–1, `reset_time` ISO). A group not used this week says `1970-01-01T00:00:00Z`: no reading from it. Lead with the used group with the least of its week left and name it in the hover. `agy usage` takes about 4 seconds and goes to Google, so don't run it on every reading. Its label is wider than the others: the name column grows to 64px when it is there. It keeps no token counts the camp can read (its conversations are SQLite with protobuf blobs), so its row has no "today".
 - **Bins** start 26px left of the larder point and grow to the right, so a third bin doesn't reach the tent's guy rope.
 - **Codex readings to leave out**: a sub-agent's thread starts with a copy of its parent's history, stamped at its own start, so events within 50ms of another in the same file are copies; and a model's own limits (`limit_name`, or a `limit_id` other than `codex`, such as `premium` with empty windows) are not the account's.
@@ -189,7 +190,7 @@ Top to bottom:
 ## Done when
 
 - `herdr-app check ~/.config/herdr-app/mods/ant-camp` passes. `herdr-app do layout.switch '{"name":"Ant-Camp"}'` shows the layout, and `herdr-app status` lists no errors.
-- `node --test mods/ant-camp/rations.test.mjs` passes, and `node mods/ant-camp/rations.mjs` prints a reading for every agent used on the machine.
+- `node --test mods/ant-camp/rations.test.mjs mods/ant-camp/camp.test.mjs` passes, and `node mods/ant-camp/rations.mjs` prints a reading for every agent used on the machine.
 - With Codex used this week, the sidebar's Rations card shows its share left and the forest a Codex bin with the same N%. A Claude Code session with the tap in its statusline adds a Claude row and bin after its next reply; without it the row says "no weekly reading".
 - With `node tools/demo-ant.mjs claude working:10 done` in a tab:
   - a scarfed ant forages in that space's clearing

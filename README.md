@@ -66,7 +66,7 @@ The Rations card and the grain bins show each agent's weekly limit as food in st
 
 ### Claude's rations
 
-Put Ant Camp's tap in front of your statusline in `~/.claude/settings.json`. It saves the limits to `~/.claude/ant-camp/rations.json`, then hands the statusline on unchanged:
+Put Ant Camp's tap in front of your statusline in `~/.claude/settings.json`. It saves the limits to `ant-camp/rations.json` in Claude Code's config folder (`~/.claude`, or `$CLAUDE_CONFIG_DIR`), then hands the statusline on unchanged:
 
 ```json
 "statusLine": {
@@ -76,6 +76,8 @@ Put Ant Camp's tap in front of your statusline in `~/.claude/settings.json`. It 
 ```
 
 On Windows, write the full path (`C:/Users/<you>/.config/herdr-app/mods/ant-camp/rations-tap.mjs`), since `~` isn't expanded there. With no statusline of your own, leave out `-- …`. If you use [Herdr Power Tools](https://github.com/stefanoginella/herdr-powertools)' statusline, Ant Camp reads its cache too, so you don't need the tap. A Claude reading appears after the next reply in any session.
+
+More than one Claude account? Ant Camp reads every Claude Code config folder: `~/.claude`, any other `~/.claude*` folder (such as `~/.claude-work`) and `$CLAUDE_CONFIG_DIR`. So a second account kept apart with `CLAUDE_CONFIG_DIR` is found even though Herdr App doesn't see that variable. Each folder is its own account: today's tokens add up, and the row shows the account that replied last, with the others in the hover. Put the tap in the `settings.json` of each folder you want to see. A folder outside your home that isn't named `.claude*` is found only when Herdr App itself has `CLAUDE_CONFIG_DIR`.
 
 ## Try it without a real agent
 
@@ -107,6 +109,7 @@ Run each one in its own tab. The gear depends on the app name you give:
 - `themes/Ant-Camp.json`, `themes/Ant-Camp-Night.json`: oat-milk day and forest-ink night.
 - `mods/ant-camp/`: the one mod behind every block. `props.role` picks banner, clearings, rail, pane or forest.
 - `mods/ant-camp/rations.mjs`, `rations-tap.mjs`, `ration-math.js`: the rations' reader, the Claude statusline tap and the forecast. Test them with `node --test mods/ant-camp/rations.test.mjs`.
+- `mods/ant-camp/camp.test.mjs`: the forest's walks and the ants' names under Node, with a stub in place of Herdr's modules. Run it with `node --test mods/ant-camp/camp.test.mjs`.
 - `tools/gen-art.mjs`: writes every SVG in `mods/ant-camp/art`. Run it with `node tools/gen-art.mjs`.
 - `RECIPE.md`: the brief to rebuild it from scratch.
 - `preview.png`: the 1280x800 gallery cover. `node tools/make-cover.mjs` draws it from `tools/cover.html` and `screenshot.png` with a headless Edge or Chrome.
