@@ -158,6 +158,18 @@ test("the tap keeps the higher reading and hands the statusline on", () => {
   assert.equal(none.stdout, "");
 });
 
+test("the tap keeps a statusline's arguments whole: spaces, quotes and parentheses", () => {
+  const dir = mkdtempSync(join(tmpdir(), "ant-tap-"));
+  const script = join(dir, "my statusline (v2).mjs");
+  writeFileSync(script, "process.stdout.write(process.argv.slice(2).join('|') + ' '); process.stdin.pipe(process.stdout);");
+  // as the shell that runs the tap hands them on: already split, quotes gone
+  const r = spawnSync(process.execPath, [join(HERE, "rations-tap.mjs"), "--", process.execPath, script, "it's", "a b", ""],
+    { env: { ...process.env, CLAUDE_CONFIG_DIR: dir }, input: "{}", encoding: "utf8" });
+  assert.equal(r.stderr, "");
+  assert.equal(r.stdout, "it's|a b| {}");
+  assert.equal(r.status, 0);
+});
+
 test("collect: a home with both agents", () => {
   const home = mkdtempSync(join(tmpdir(), "ant-home-"));
   const cx = join(home, ".codex", "sessions", "2026", "12", "07");
