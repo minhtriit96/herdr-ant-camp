@@ -45,7 +45,7 @@ export function plaque(id, { lead, value, word, tone, onClick, tip, pulse = fals
   return el;
 }
 
-/** "D:\\dev\\herdr" -> "herdr"; home-relative folders keep one parent for context. */
+/** "D:\\dev\\herdr" -> "herdr": the folder's own name. */
 export function folderName(cwd) {
   if (!cwd) return "";
   const parts = String(cwd).replace(/[\\/]+$/, "").split(/[\\/]/).filter(Boolean);

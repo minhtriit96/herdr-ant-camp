@@ -37,7 +37,7 @@ export default class Banner {
     const wnd = win();
     const live = motion() === "full";
 
-    // most urgent first: the plaque jumps to the first ant that needs you
+    // the plaque jumps to the ant that most recently came to need you
     const firstBlocked = blocked.slice().sort((a, b) => (b.since ?? 0) - (a.since ?? 0))[0];
 
     const brand = h_flex().gap(9).items_center().flex_none()
